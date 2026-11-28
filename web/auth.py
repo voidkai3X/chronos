@@ -422,7 +422,7 @@ def forgot():
     if not csrf_ok():
         return _err("Your session expired. Refresh the page and try again.", 403, csrf=True)
     return jsonify(ok=False, coming_soon=True,
-                   message="Password reset by email is coming soon. For now, contact CHRONOS on X (@ChronosBacktest)."), 501
+                   message="Password reset by email is coming soon. For now, contact CHRONOS on X (@ChronosEdgeX)."), 501
 
 
 @bp.post("/api/auth/delete")
