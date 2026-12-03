@@ -1,0 +1,92 @@
+<section class="page-head" aria-labelledby="page-h">
+  <div class="page-head-in">
+    <p class="tagline">Strategy Lab</p>
+    <h1 id="page-h">Build rules, look for edges, compare strategies</h1>
+    <p class="sub">Every test runs on real candles through the same engine as the backtester: fees, slippage, the conservative same-candle rule and no look-ahead. Nothing here is a prediction or a promise of profit.</p>
+  </div>
+</section>
+<main class="wrap page-wrap" id="lab-main">
+  <section class="panel form-panel" aria-labelledby="lab-form-h">
+    <div class="toggle seg lab-tabs" id="lab-tabs" role="tablist" aria-label="Strategy Lab tools">
+      <button type="button" role="tab" data-tab="build" class="on" aria-selected="true">Strategy Builder</button>
+      <button type="button" role="tab" data-tab="disc" aria-selected="false">Edge Discovery</button>
+      <a class="lab-tab-link" href="/?view=compare">Compare</a>
+    </div>
+    <h2 class="lab-h" id="lab-form-h">Market and trade settings</h2>
+    <form id="lab-form" autocomplete="off" novalidate>
+      <div class="grid2">
+        <div><label class="lbl" for="lab-market">Market</label><input id="lab-market" type="text" list="lab-markets" maxlength="40" value="BTC" placeholder="e.g. BTC, ETH, EURUSD" autocapitalize="characters" spellcheck="false"><datalist id="lab-markets"></datalist></div>
+        <div><span class="lbl" id="lab-side-l">Direction</span><div class="toggle seg" id="lab-side" role="group" aria-labelledby="lab-side-l"><button type="button" data-s="long" class="on long" aria-pressed="true">Long</button><button type="button" data-s="short" aria-pressed="false">Short</button></div></div>
+      </div>
+      <div class="grid2">
+        <div><label class="lbl" for="lab-tf">Setup timeframe</label><div class="sel"><select id="lab-tf"><option value="15m">15m</option><option value="30m">30m</option><option value="1h" selected>1h</option><option value="4h">4h</option><option value="1d">Daily</option></select></div></div>
+        <div><label class="lbl" for="lab-rr">Take-profit <span class="opt">R multiple, one exit</span></label><input id="lab-rr" type="number" min="0.2" max="20" step="0.1" value="2" inputmode="decimal"></div>
+      </div>
+      <div class="grid2">
+        <div><label class="lbl" for="lab-stop">Stop placement</label><div class="sel"><select id="lab-stop"><option value="atr">ATR from entry</option><option value="candle">Beyond the signal candle</option></select></div></div>
+        <div><label class="lbl" for="lab-stop-m">Stop distance <span class="opt" id="lab-stop-u">x ATR(14)</span></label><input id="lab-stop-m" type="number" min="0" max="10" step="0.05" value="1.5" inputmode="decimal"></div>
+      </div>
+      <p class="help" id="lab-stop-help"></p>
+      <div class="grid2">
+        <div><label class="lbl" for="lab-hold">Time stop</label><div class="sel"><select id="lab-hold"><option value="24h">24 hours</option><option value="3d">3 days</option><option value="7d" selected>7 days</option><option value="14d">14 days</option><option value="none">None</option></select></div></div>
+        <div><label class="lbl" for="lab-slip">Slippage <span class="opt">bps per market fill</span></label><input id="lab-slip" type="number" min="0" max="100" step="0.5" value="1" inputmode="decimal"></div>
+      </div>
+      <label class="lbl" for="lab-days">Test window <span class="opt"><b id="lab-days-v">180</b> days</span></label>
+      <input id="lab-days" type="range" min="30" max="180" step="1" value="180">
+
+      <div id="lab-build">
+        <h2 class="lab-h">IF these rules are true <span class="muted small">on a closed candle</span></h2>
+        <div class="lab-topjoin" id="lab-topjoin-wrap" hidden>
+          <span class="lbl" id="lab-topjoin-l">Groups must be</span>
+          <div class="toggle seg" id="lab-topjoin" role="group" aria-labelledby="lab-topjoin-l"><button type="button" data-j="and" class="on" aria-pressed="true">All true (AND)</button><button type="button" data-j="or" aria-pressed="false">Any true (OR)</button></div>
+        </div>
+        <div id="lab-groups"></div>
+        <div class="lab-row-btns">
+          <button type="button" class="btn-ghost sm" id="lab-add-group">Add a group</button>
+          <span class="muted small" id="lab-count"></span>
+        </div>
+        <p class="help" id="lab-unavail"></p>
+        <h2 class="lab-h">THEN</h2>
+        <p class="help" id="lab-then"></p>
+        <label class="lbl" for="lab-check">Also check on another market <span class="opt">optional, same locked settings</span></label>
+        <input id="lab-check" type="text" list="lab-markets" maxlength="40" placeholder="e.g. ETH" autocapitalize="characters" spellcheck="false">
+        <div class="err" id="lab-err" role="alert" hidden></div>
+        <button type="button" class="btn-acc block" id="lab-describe">Check my rules</button>
+        <div class="lab-confirm" id="lab-confirm" hidden>
+          <h3>Your rules in plain words</h3>
+          <ol class="lab-rules" id="lab-rules-text"></ol>
+          <p class="muted small" id="lab-settings-id"></p>
+          <label class="chk"><input id="lab-ok" type="checkbox"><span class="box" aria-hidden="true"></span><span>These are my rules. Test them exactly as written.<span class="muted">The settings are locked for this test. Changing anything means checking the rules again.</span></span></label>
+          <button type="button" class="btn-acc block" id="lab-run" disabled>Run the test</button>
+        </div>
+        <div class="lab-save" id="lab-save" hidden>
+          <h3>Save to My strategies</h3>
+          <label class="lbl" for="lab-name">Name</label>
+          <input id="lab-name" type="text" maxlength="80" placeholder="e.g. Sweep in a 4h uptrend">
+          <button type="button" class="btn-ghost accent" id="lab-save-go">Save rules</button>
+          <p class="help" id="lab-save-msg"></p>
+        </div>
+      </div>
+
+      <div id="lab-disc" hidden>
+        <h2 class="lab-h">Pick <span id="lab-disc-range">2 to 4</span> conditions</h2>
+        <p class="help">Each one is tested alone, in every pair, and all together, on the same candles and the same window. Default settings are used so nothing is tuned to the result.</p>
+        <div id="lab-disc-list" class="lab-disc-list"></div>
+        <p class="help" id="lab-disc-count"></p>
+        <div class="err" id="lab-disc-err" role="alert" hidden></div>
+        <button type="button" class="btn-acc block" id="lab-disc-run" disabled>Run the combinations</button>
+      </div>
+    </form>
+  </section>
+  <section class="results" aria-labelledby="lab-res-h" aria-live="polite">
+    <div class="panel" id="lab-empty">
+      <div class="panel-h" id="lab-res-h">Results</div>
+      <p class="muted">Build a rule set and confirm it, or pick conditions for Edge Discovery. Results show here with their data source and window.</p>
+      <details class="note"><summary>How the curve-fit guard works</summary>
+        <p>The settings you confirm are locked and shown with a settings id. The test window is then split by time: the first two-thirds and the last third. Each trade belongs to the part where its signal candle closed. If the later part disagrees with the earlier part, the result says so and should not be treated as an edge.</p>
+        <p>If you change settings after looking at the later part, that part is no longer unseen. Check a changed rule set on another market or a later window.</p></details>
+    </div>
+    <div class="panel" id="lab-busy" hidden><div class="panel-h">Running</div><p class="muted" id="lab-busy-t">Loading candles and running the engine...</p></div>
+    <div id="lab-out"></div>
+  </section>
+</main>

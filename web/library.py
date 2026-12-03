@@ -92,6 +92,8 @@ def validate_spec(d):
     name = _text(d, "name", NAME_MAX, required=True)
     desc = _text(d, "description", TEXT_MAX)
     typ = str(d.get("setup_type") or "similar")
+    if typ == "builder":
+        return name, desc, validate_builder(d)
     if typ not in SC.TYPES:
         raise ValueError("setup_type must be one of " + ", ".join(SC.TYPES))
     rule = SC.TYPES[typ].get("rule")
@@ -135,6 +137,29 @@ def validate_spec(d):
     if spec["allow_overlap"] and typ.startswith("zone_"):
         raise ValueError("overlapping trades are not available for zone strategies")
     return name, desc, spec
+
+
+def validate_builder(d):
+    """A Strategy Builder rule set saved to the library: the rules, the locked settings and their settings id."""
+    import builder as B
+    import strategy_lab as SL
+    markets = d.get("markets")
+    if isinstance(markets, str):
+        markets = [markets]
+    if not isinstance(markets, list) or not 1 <= len(markets) <= 5:
+        raise ValueError("markets must list 1 to 5 markets")
+    markets = [str(m).strip()[:40] for m in markets if str(m).strip()]
+    if not markets:
+        raise ValueError("markets must list 1 to 5 markets")
+    c = SL.clean_common(dict(d, market=markets[0]))
+    rules = B.clean_spec(d.get("rules"))
+    settings, sid = SL.locked_settings(c, rules)
+    return dict(setup_type="builder", rules=rules, settings_id=sid, side=c["side"], markets=markets, tf=c["tf"],
+                days=c["days"], rr=c["rr"], max_hold=c["max_hold"], slippage=c["slippage"],
+                slippage_unit=c["slippage_unit"], htf_confirm="off", rule_params={},
+                check_market=_text(d, "check_market", 40),
+                entry_conditions=_text(d, "entry_conditions", TEXT_MAX),
+                exit_conditions=_text(d, "exit_conditions", TEXT_MAX))
 
 
 # ---------------------------------------------------------------- helpers
@@ -230,8 +255,51 @@ def snapshot_from_output(out, req):
         engine_generated=out.get("generated"), engine_version=out.get("engine_version"))
 
 
-def save_run(uid, sid, out, req):
-    snap = snapshot_from_output(out, req)
+def snapshot_from_lab(out):
+    """Snapshot of a Strategy Builder run (strategy_lab.build output). No candles, no trade list."""
+    r = out.get("result") or {}
+    e = out.get("edge") or {}
+    an = out.get("analytics") or {}
+    pv = out.get("provenance") or {}
+    lp = out.get("later_period") or {}
+    st = out.get("settings") or {}
+    return dict(
+        market=(out.get("market") or {}).get("market_id"), side=st.get("side"),
+        metrics=dict(closed=r.get("closed"), win_rate=r.get("win_rate"), expectancy_r=r.get("expectancy_r"),
+                     profit_factor=r.get("profit_factor"), profit_factor_infinite=r.get("profit_factor_infinite"),
+                     total_r=r.get("total_r"), max_drawdown_r=r.get("max_drawdown_r"), t_stat=r.get("t_stat"),
+                     setups=r.get("setups"), verdict=r.get("verdict"), edge_score=e.get("score"),
+                     edge_band=e.get("band"), edge_label=e.get("label"),
+                     expectancy_range=(an.get("bootstrap") or {}).get("expectancy"),
+                     mc_drawdown_p95=(an.get("monte_carlo") or {}).get("p95"),
+                     later_status=lp.get("status"), later_expectancy_r=(lp.get("later") or {}).get("expectancy_r"),
+                     later_trades=(lp.get("later") or {}).get("trades")),
+        params=dict(mode="builder", setup_tf=st.get("tf"), rr=st.get("rr"), max_hold=st.get("max_hold"),
+                    rules=st.get("rules"), settings_id=out.get("settings_id"), days=pv.get("days"),
+                    slippage=(out.get("costs") or {}).get("slippage"), fees=(out.get("costs") or {}).get("fees")),
+        provenance=dict(from_ms=pv.get("from_ms"), to_ms=pv.get("to_ms"), days=pv.get("days"), bars=pv.get("bars"),
+                        text=pv.get("text"), fingerprint=pv.get("fingerprint"), sources=pv.get("sources") or []),
+        engine_generated=out.get("generated"), engine_version=out.get("engine_version"))
+
+
+def settings_tested(uid, sid):
+    """How many different builder settings ids this strategy's saved runs used (curve-fit guard)."""
+    with auth.engine().connect() as c:
+        rows = c.execute(select(strategy_runs.c.snapshot).where(strategy_runs.c.strategy_id == sid,
+                                                                strategy_runs.c.user_id == uid)).all()
+    ids = set()
+    for (snap,) in rows:
+        try:
+            v = (json.loads(snap).get("params") or {}).get("settings_id")
+        except ValueError:
+            v = None
+        if v:
+            ids.add(v)
+    return len(ids)
+
+
+def save_run(uid, sid, out, req, snap=None):
+    snap = snap if snap is not None else snapshot_from_output(out, req)
     with auth.engine().begin() as c:
         if not _row(c, uid, sid):
             return None

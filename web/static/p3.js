@@ -156,6 +156,7 @@ function drawList() {
   $("lib-msg").textContent = lib.length ? "" : "No saved strategies yet. Use New strategy, or Save as strategy under the test form.";
   pick = pick.filter(id => lib.some(s => s.id === id));
   $("lib-list").innerHTML = lib.map(s => {
+    if (s.spec.setup_type === "builder") return builderItem(s);
     const sp = s.spec, last = s.last_run || {}, m = last.metrics || {};
     const rules = Object.entries(sp.rule_params || {}).map(([k, v]) => `${PARAM_LBL[k] || k} ${v}`).join(", ");
     return `<div class="lib-item" data-id="${s.id}">
@@ -183,6 +184,23 @@ function drawList() {
   $("lib-cmp").hidden = lib.length < 2;
   syncPick();
 }
+// Strategy Builder rule sets open in the Strategy Lab; they are not part of the levels-based compare
+function builderItem(s) {
+  const sp = s.spec, last = s.last_run || {}, m = last.metrics || {};
+  const n = (sp.rules.items || []).reduce((k, it) => k + (it.items ? it.items.length : 1), 0);
+  return `<div class="lib-item" data-id="${s.id}">
+    <div class="lib-top"><div class="lib-name"><b>${esc(s.name)}</b><div class="muted small">Strategy Builder rules · ${n} condition${n === 1 ? "" : "s"} · settings id ${esc(sp.settings_id)}</div></div>${scoreChip(last)}</div>
+    ${s.description ? `<p class="lib-desc">${esc(s.description)}</p>` : ""}
+    <div class="lib-meta"><span>${sp.side === "short" ? "Short" : "Long"}</span><span>${sp.markets.map(mktLabel).map(esc).join(", ")}</span>
+      <span>${TF_LBL[sp.tf] || sp.tf}</span><span>one take-profit at ${sp.rr}R · time stop ${esc(sp.max_hold)}</span><span>${sp.days}d · slippage ${sp.slippage} ${sp.slippage_unit}</span></div>
+    ${last.created_at ? `<p class="muted small lib-last">Last run ${wat(Date.parse(last.created_at))} WAT on ${esc(mktLabel(last.market || ""))}: ${m.closed} trades, expectancy ${sgnR(m.expectancy_r)}${m.later_status ? ", later period " + esc(String(m.later_status).replace("_", " ")) : ""}, ${s.runs} run${s.runs === 1 ? "" : "s"} saved.</p>` : ""}
+    <div class="lib-btns">
+      <a class="btn-ghost sm" href="/lab?strategy=${s.id}">Open in Strategy Lab</a>
+      <button type="button" class="btn-ghost sm" data-act="hist" ${s.runs ? "" : "disabled"}>History</button>
+      <button type="button" class="btn-ghost sm" data-act="dup">Duplicate</button>
+      <button type="button" class="btn-ghost sm lib-del" data-act="del">Delete</button>
+    </div></div>`;
+}
 function syncPick() {
   $("lib-cmp-run").disabled = pick.length < 2 || pick.length > 6;
   $("lib-cmp-run").textContent = pick.length ? `Compare selected (${pick.length})` : "Compare selected";
@@ -197,6 +215,7 @@ $("lib-list").addEventListener("click", async e => {
   const b = e.target.closest("button[data-act]"); if (!b) return;
   const s = lib.find(x => x.id === +b.closest(".lib-item").dataset.id); if (!s) return;
   const act = b.dataset.act;
+  if (s.spec.setup_type === "builder" && (act === "edit" || act === "run")) { location.href = `/lab?strategy=${s.id}`; return; }
   if (act === "edit") return openEditor(s);
   if (act === "run") return runSaved(s);
   if (act === "hist") return showHistory(s);

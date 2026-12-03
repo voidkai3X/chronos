@@ -31,7 +31,7 @@ if (more && sheet) {
 // the More button is "on" when the current section lives inside it
 function syncMoreOn() {
   if (!more) return;
-  const inMore = page === "calc" || (!page && (document.body.classList.contains("tab-ct") || document.body.classList.contains("view-cmp")));
+  const inMore = page === "calc" || page === "lab" || (!page && (document.body.classList.contains("tab-ct") || document.body.classList.contains("view-cmp")));
   more.classList.toggle("on", inMore);
 }
 syncMoreOn();

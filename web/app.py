@@ -491,7 +491,7 @@ def _html_page(name):
         html = re.sub(r'<body( class="([^"]*)")?', lambda m: '<body class="is-auth' + ((" " + m.group(2)) if m.group(2) else "") + '"', html, count=1)
     ver = _ASSET_V
     for asset in ("style.css", "app.js", "p2.js", "p3.js", "account.js", "auth.js", "ui.js", "nav.js", "practice.js",
-                  "journal.js", "calc.js", "landing.js",
+                  "journal.js", "calc.js", "landing.js", "lab.js",
                   "vendor/lightweight-charts.standalone.production.js"):
         attr = "href" if asset.endswith(".css") else "src"
         html = html.replace(f'{attr}="/static/{asset}"', f'{attr}="/static/{asset}?v={ver}"', 1)
@@ -784,6 +784,137 @@ def strategy_types():
                           for k, v in SC.TYPES.items()},
                    named={k: dict(type=v[0], how=v[1]) for k, v in SC.NAMED.items()},
                    min=SC.MIN_STRATEGIES, max=SC.MAX_STRATEGIES)
+
+
+# ---------------------------------------------------------------- Strategy Lab: builder + edge discovery (Phase 3)
+LAB_TIMEOUT_PER_RUN = int(os.environ.get("LAB_TIMEOUT_PER_RUN", "30"))
+
+
+@app.get("/lab")
+def lab_page():
+    return _html_page("lab.html")
+
+
+@app.get("/api/lab/catalogue")
+def lab_catalogue():
+    import builder as B
+    import strategy_lab as SL
+    return jsonify(dict(B.catalogue_public(), discovery=dict(min=SL.MIN_DISCOVERY_CONDITIONS, max=SL.MAX_DISCOVERY_CONDITIONS,
+                                                        max_combinations=SL.MAX_COMBINATIONS, split=SL.SPLIT),
+                   days=dict(min=MIN_DAYS, max=MAX_DAYS, default=DEFAULT_DAYS), tfs=list(tester.SETUP_TFS)))
+
+
+def parse_lab_body(d, kind):
+    """Validate a builder / discovery body. Returns (p for run_engine, clean spec for strategy_lab.py)."""
+    import builder as B
+    import strategy_lab as SL
+    if not isinstance(d, dict):
+        raise ValueError("send a JSON body")
+    c = SL.clean_common(d)
+    m = resolve(c["market"])
+    spec = dict(c, market=m["market_id"], end_ms=None)
+    extras = []
+    if kind == "build":
+        spec["rules"] = B.clean_spec(d.get("rules"))
+        chk = str(d.get("check_market") or "").strip()
+        if chk:
+            m2 = resolve(chk)
+            if m2["market_id"] == m["market_id"]:
+                raise ValueError("pick a different second market, or leave it empty")
+            spec["check_market"] = m2["market_id"]
+            extras = [m2]
+        settings, sid = SL.locked_settings(c, spec["rules"])
+        spec["settings_id"] = sid
+    else:
+        raw = d.get("conditions")
+        if not isinstance(raw, list):
+            raise ValueError("conditions must be a list")
+        spec["conditions"] = [B.clean_condition(x) for x in raw]
+        spec["stop"] = B.clean_stop(d.get("stop"))
+        SL.combinations(spec["conditions"])
+        settings, sid = None, None
+    return dict(market=m, extras=extras, strategy_id=_strategy_id(d)), spec, settings, sid
+
+
+@app.post("/api/lab/describe")
+def lab_describe():
+    """The rules in plain words + the locked settings and their id. Cheap: no candles are loaded."""
+    import builder as B
+    try:
+        p, spec, settings, sid = parse_lab_body(request.get_json(silent=True), "build")
+    except ValueError as e:
+        return err(str(e))
+    return jsonify(rules_text=B.describe(spec["rules"], spec["side"], spec["tf"], spec["rr"], spec["max_hold"]),
+                   settings=settings, settings_id=sid, market=p["market"]["market_id"],
+                   check_market=spec.get("check_market"))
+
+
+def _lab_cmd(kind, spec):
+    def cmd(jp, td):
+        sp = os.path.join(td, "spec.json")
+        with open(sp, "w") as f:
+            json.dump(spec, f)
+        return [sys.executable, os.path.join(ENGINE_DIR, "strategy_lab.py"), kind, sp, jp]
+    return cmd
+
+
+@app.post("/api/lab/build")
+def lab_build():
+    limited = rate_limit_heavy()
+    if limited:
+        return limited
+    try:
+        d = request.get_json(silent=True) or {}
+        try:
+            p, spec, settings, sid = parse_lab_body(d, "build")
+        except ValueError as e:
+            return err(str(e))
+        if d.get("confirmed") is not True:
+            return err("Read the rules in plain words and confirm them before the test runs.")
+        if d.get("settings_id") != sid:
+            return err("These rules are not the ones you confirmed. Check the rules again, then confirm.")
+        uid = None
+        if p.get("strategy_id"):
+            u, bad = library._guard()
+            if bad:
+                return bad
+            if not library.owned_strategy(u["id"], p["strategy_id"]):
+                return err("Strategy not found.", 404)
+            uid = u["id"]
+        timeout = RUN_TIMEOUT + LAB_TIMEOUT_PER_RUN * (2 if spec.get("check_market") else 1)
+        resp = run_engine(p, timeout=timeout, cmd_fn=_lab_cmd("build", spec))
+        code = resp[1] if isinstance(resp, tuple) else resp.status_code
+        if code != 200:
+            return resp
+        if not uid:
+            return resp
+        data = (resp[0] if isinstance(resp, tuple) else resp).get_json()
+        try:
+            rid = library.save_run(uid, p["strategy_id"], data, {}, snap=library.snapshot_from_lab(data))
+            data["library_run"] = dict(saved=bool(rid), id=rid, strategy_id=p["strategy_id"],
+                                       settings_tested=library.settings_tested(uid, p["strategy_id"]))
+        except Exception:
+            data["library_run"] = dict(saved=False, error="The result could not be saved to your library.")
+        return jsonify(data)
+    finally:
+        rate_done_heavy()
+
+
+@app.post("/api/lab/discover")
+def lab_discover():
+    import strategy_lab as SL
+    limited = rate_limit_heavy()
+    if limited:
+        return limited
+    try:
+        try:
+            p, spec, _s, _i = parse_lab_body(request.get_json(silent=True), "discover")
+        except ValueError as e:
+            return err(str(e))
+        n = len(SL.combinations(spec["conditions"]))
+        return run_engine(p, timeout=RUN_TIMEOUT + LAB_TIMEOUT_PER_RUN * n, cmd_fn=_lab_cmd("discover", spec))
+    finally:
+        rate_done_heavy()
 
 
 # ---------------------------------------------------------------- trade replay: the stored candles of one trade
