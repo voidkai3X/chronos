@@ -347,6 +347,12 @@ def _body():
 @bp.get("/api/auth/me")
 def me():
     u = current_user()
+    if u:
+        try:
+            import admin
+            admin.touch(u["id"])  # one 'seen' row per user per day, for active-user counts
+        except Exception:
+            pass
     resp = jsonify(user=public_user(u), csrf=csrf_token(), require_login=require_login_enabled())
     resp.headers["Cache-Control"] = "no-store"
     return resp
@@ -405,6 +411,11 @@ def signin():
         return _err(GENERIC_LOGIN_ERROR, 401)
     _clear("si-em:" + email)
     _login(u)
+    try:
+        import admin
+        admin.record_event(u["id"], "signin")
+    except Exception:
+        pass
     return jsonify(user=public_user(u), csrf=session["csrf"])
 
 

@@ -199,6 +199,7 @@ Storage: set `DATABASE_URL` to a Postgres URL (`postgres://` and `postgresql://`
 | `SECRET_KEY` | Signs session cookies. Required in production; without it a random key is used and everyone is signed out on restart. |
 | `DATABASE_URL` | Postgres for accounts. Falls back to SQLite. |
 | `REQUIRE_LOGIN` | `1` to require sign-in for the heavy tools. Default off. |
+| `ADMIN_EMAILS` | Comma-separated emails allowed to open the private founder dashboard at `/admin` (API: `/api/admin/stats`). Unset means nobody can. Everyone else gets a plain 404. |
 | `FREE_DAYS` | Free period for new accounts, default 365. |
 | `COOKIE_INSECURE` | `1` only for local plain-http testing (drops the Secure cookie flag). |
 
@@ -424,3 +425,9 @@ The full plan is in `docs/ROADMAP.md`, and the Phase 1 audit is in `docs/AUDIT.m
 ## License
 
 Copyright (c) 2026 VOIDKAI. All rights reserved. The code is public for review only; see [LICENSE](LICENSE). Copying, hosting or reusing it requires written permission.
+
+## Founder dashboard (`/admin`)
+
+Private, aggregate-only usage numbers: sign-ups, daily/weekly/monthly active users, feature usage and retention. Access needs a signed-in account whose email is in `ADMIN_EMAILS`; anyone else (signed out or not listed) gets a 404. No emails, hashes or per-user rows are ever returned.
+
+Data comes from existing tables (`users`, `strategies`, `strategy_runs`, `practice_sessions`, `practice_trades`, `journal_trades`) plus a small `activity_events` table (`seen` once per user per day, `signin`, `backtest`; no IP or setup details) that starts filling when this ships. Unsaved backtests, page views and Copy trading visits were never recorded before, so those numbers start at zero. Tests: `python tests/test_admin.py`.

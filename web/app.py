@@ -19,6 +19,7 @@ import auth  # noqa: E402  (accounts: sign-up, sign-in, copy trading gate)
 import library  # noqa: E402  (saved strategies + run snapshots; registers its tables before the engine starts)
 import practice  # noqa: E402  (Blind Replay sessions)
 import journal  # noqa: E402  (trading journal)
+import admin  # noqa: E402  (founder dashboard, gated by ADMIN_EMAILS)
 
 RUN_TIMEOUT = int(os.environ.get("TESTER_TIMEOUT", "240"))  # first run of a market may backfill from OKX/Yahoo  # seconds per backtest
 MAX_PARALLEL = int(os.environ.get("TESTER_MAX_PARALLEL", "2"))
@@ -40,6 +41,7 @@ auth.init_app(app)
 app.register_blueprint(library.bp)
 app.register_blueprint(practice.bp)
 app.register_blueprint(journal.bp)
+app.register_blueprint(admin.bp)
 
 
 def err(msg, code=400):
@@ -514,6 +516,14 @@ def replay_page():
     return _html_page("practice.html")
 
 
+@app.get("/admin")
+def admin_page():
+    # founder dashboard: anyone who is not a signed-in ADMIN_EMAILS user gets the same plain 404 as any unknown path
+    if not admin._gate():
+        return err("Not found.", 404)
+    return _html_page("admin.html")
+
+
 @app.get("/journal")
 def journal_page():
     return _html_page("journal.html")
@@ -712,6 +722,9 @@ def run_test():
                 return err("Strategy not found.", 404)
             uid = u["id"]
         resp = attach_pattern(run_engine(p, compare=False, timeout=timeout), pattern_from_body(d))
+        if (resp[1] if isinstance(resp, tuple) else resp.status_code) == 200:
+            cu = auth.current_user()
+            admin.record_event(cu["id"] if cu else None, "backtest")  # count only: no market, setup or IP stored
         return attach_library_run(resp, uid, p, d) if uid else resp
     finally:
         rate_done_heavy()
