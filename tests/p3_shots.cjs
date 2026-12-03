@@ -71,7 +71,7 @@ async function gotoLib(page) {
     page = await ctx.newPage();
     page.on("pageerror", e => { throw e; });
     page.on("dialog", d => d.accept());
-    await page.goto(base + "/", { waitUntil: "networkidle" });
+    await page.goto(base + "/backtest", { waitUntil: "networkidle" });
     await fillSetup(page);
     await page.click("#run");
     await waitResult(page);
@@ -88,7 +88,7 @@ async function gotoLib(page) {
     // throwaway account
     const su = await authCall(page, "/api/auth/signup", { email: EMAIL, password: PW });
     assert.strictEqual(su.status, 201, JSON.stringify(su));
-    await page.goto(base + "/", { waitUntil: "networkidle" });
+    await page.goto(base + "/backtest", { waitUntil: "networkidle" });
     await fillSetup(page);
     await page.click("#lib-save");
     await page.waitForSelector("#le:not([hidden])");
@@ -177,7 +177,7 @@ async function gotoLib(page) {
     page = await m.newPage();
     page.on("pageerror", e => { throw e; });
     page.on("dialog", d => d.accept());
-    await page.goto(base + "/", { waitUntil: "networkidle" });
+    await page.goto(base + "/backtest", { waitUntil: "networkidle" });
     const si = await authCall(page, "/api/auth/signin", { email: EMAIL, password: PW });
     assert.strictEqual(si.status, 200, JSON.stringify(si));
     await page.goto(base + "/?view=library", { waitUntil: "networkidle" });
@@ -209,7 +209,7 @@ async function gotoLib(page) {
   } finally {
     try {
       const c = await browser.newContext(); const p = await c.newPage();
-      await p.goto(base + "/", { waitUntil: "domcontentloaded" });
+      await p.goto(base + "/backtest", { waitUntil: "domcontentloaded" });
       await authCall(p, "/api/auth/signin", { email: EMAIL, password: PW });
       const d = await authCall(p, "/api/auth/delete", { password: PW });
       console.log("cleanup: test account delete status", d.status);

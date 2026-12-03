@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050c08">
-<meta name="description" content="CHRONOS: backtest your trade setup on real market history. Read-only public market data.">
-<title>CHRONOS · Backtest your setup on real market history</title>
+<meta name="description" content="Chronos Edge: backtest your trade setup on real market history. Read-only public market data.">
+<title>Chronos Edge · Backtest your setup on real market history</title>
 <link rel="icon" href="/static/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/static/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/static/assets/apple-touch-icon.png">
@@ -18,7 +18,7 @@
 
 <header class="topbar" id="topbar">
   <div class="topbar-in">
-    <a class="brand" href="/" aria-label="CHRONOS home"><svg class="inf mark" viewBox="0 0 120 60" role="img" aria-label="CHRONOS logo"><path class="inf-halo2" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/><path class="inf-halo" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/><path class="inf-tube" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/><path class="inf-core" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/></svg><span class="wordmark">CHRONOS</span></a>
+    <a class="brand" href="/" aria-label="Chronos Edge home"><svg class="inf mark" viewBox="0 0 120 60" role="img" aria-label="Chronos Edge logo"><path class="inf-halo2" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/><path class="inf-halo" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/><path class="inf-tube" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/><path class="inf-core" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/></svg><span class="wordmark">Chronos Edge</span></a>
     <nav class="nav" id="nav" aria-label="Main">
       <div class="view-seg" id="view-seg" role="group" aria-label="Backtester views">
         <button type="button" data-view="test" id="tab-bt" data-nav="bt" class="on" aria-controls="view-bt"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18M7 15l4-4 3 3 6-7"/></svg><span class="l">Backtester</span><span class="s">Backtest</span></button>
@@ -62,12 +62,12 @@
   <a role="menuitem" href="/copy-trading" data-more="ct"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17l5-5 4 4 7-8M15 8h5v5"/></svg>Copy trading</a>
 </div>
 
-<section class="hero" aria-label="About CHRONOS">
+<section class="hero" aria-label="About Chronos Edge">
   <div class="hero-in">
     <div class="hero-copy">
       <p class="tagline">Every trader has an edge worth discovering.</p>
-      <h1>Backtest your setup on real market history</h1>
-      <p class="sub">Take the setup you see on the chart and replay it on past moments with very similar price action. You can type the levels or drop a screenshot for CHRONOS to read first. Read-only public market data: no orders.</p>
+      <h1>Find the edge in your trading setup</h1>
+      <p class="sub">Enter the levels you see on the chart. Chronos Edge finds past moments with very similar price action, tests your setup on them and gives it an Edge Score. Read-only public market data: no orders.</p>
     </div>
     <ul class="hero-pills" aria-label="How it works">
       <li><span class="dot"></span>15m candle simulation</li>
@@ -81,7 +81,7 @@
 <main class="wrap" id="view-bt" role="tabpanel" aria-labelledby="tab-bt">
   <section class="panel form-panel" aria-labelledby="setup-h">
     <div class="form-head">
-    <div class="panel-title"><h2 id="setup-h">Your setup</h2><span class="step-hint">Screenshot or type · Review · Run</span></div>
+    <div class="panel-title"><h2 id="setup-h">Your setup</h2><span class="step-hint">Enter levels · Run</span></div>
     </div>
     <p class="help view-help" id="view-help" hidden>Run 2 to 6 strategies on the same market, window, timeframe, fees and slippage, then compare them side by side. Your levels set the market, side and R:R.</p>
     <div class="lib-side" id="lib-side" hidden>
@@ -114,7 +114,7 @@
           </div>
       <div id="shot-panel" class="shot-panel">
         <label class="lbl" id="shot-h">Chart screenshot <span class="opt">optional</span></label>
-        <p class="shot-lead" id="shot-lead">Upload a chart and name the pattern. CHRONOS reads the pair, side and levels so you can review them, then run the test as usual.</p>
+        <p class="shot-lead" id="shot-lead">Upload a chart and name the pattern. Chronos Edge reads the pair, side and levels so you can review them, then run the test as usual.</p>
         <div id="shot-off" class="shot-off" hidden>Screenshot reading isn't enabled yet</div>
         <div id="shot-on">
           <div class="shot-row">
@@ -162,7 +162,7 @@
         <div><label class="lbl lbl-sl" for="sl">Stop loss</label><input id="sl" type="number" step="any" required inputmode="decimal"></div>
       </div>
       <div class="rr-line"><span class="rr-k">R:R</span><b id="rr">-</b><span id="rr-note" class="muted"></span></div>
-      <p class="help">Levels are on this market's prices. CHRONOS keeps the same distances, scaled by volatility (ATR), at each past setup.</p>
+      <p class="help">Levels are on this market's prices. Chronos Edge keeps the same distances, scaled by volatility (ATR), at each past setup.</p>
       <div id="lvl-err" class="inline-err" hidden></div>
     </div>
       <div class="strat-block" id="strat-block" hidden>
@@ -171,9 +171,9 @@
         <button type="button" class="btn-ghost" id="strat-add">Add a strategy</button>
         <p class="help" id="strat-limit"></p>
         <details class="note strat-named">
-          <summary>Which named patterns CHRONOS can test</summary>
+          <summary>Which named patterns Chronos Edge can test</summary>
           <ul id="strat-named"></ul>
-          <p>Any other name works as a label on one of these rules or on your own levels. CHRONOS can't test a pattern it can't define as a rule, so it won't pretend to.</p>
+          <p>Any other name works as a label on one of these rules or on your own levels. Chronos Edge can't test a pattern it can't define as a rule, so it won't pretend to.</p>
         </details>
         <p class="help" id="strat-store-note">Saved on this device. Signed in, you can move them into My strategies.</p>
       </div>
@@ -324,8 +324,8 @@
     <div class="empty" id="empty">
       <svg class="inf empty-mark" viewBox="0 0 120 60" aria-hidden="true" focusable="false"><path class="inf-halo2" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/><path class="inf-halo" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/><path class="inf-tube" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/><path class="inf-core" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/></svg>
       <h3>Test an idea on real history</h3>
-      <p>Pick a market and type your entry, take profit and stop loss, or drop a chart screenshot and review what CHRONOS reads. Then run the test.</p>
-      <ol class="empty-steps"><li>Upload a chart or pick a market</li><li>Review side and levels</li><li>Run test</li></ol>
+      <p>Pick a market and type your entry, take profit and stop loss, then run the test.</p>
+      <ol class="empty-steps"><li>Pick a market</li><li>Review side and levels</li><li>Run test</li></ol>
       <div class="empty-get">
         <div class="eg-h">What you get back</div>
         <ul>
@@ -369,7 +369,7 @@
         <div class="provenance" id="provenance" hidden></div>
       </div>
       <div class="panel edge-panel" id="edge-panel" hidden>
-        <div class="panel-h"><span>CHRONOS Edge Score</span><span class="muted small">from this test's trades, after costs</span></div>
+        <div class="panel-h"><span>Edge Score</span><span class="muted small">from this test's trades, after costs</span></div>
         <div class="edge-top">
           <div class="edge-num"><b id="edge-score">-</b><span>/100</span></div>
           <div class="edge-txt"><div class="edge-band" id="edge-band"></div><p id="edge-sum"></p></div>
@@ -593,7 +593,7 @@
       <span class="ct-pill">Members only</span>
     </div>
     <div id="ct-locked" class="ct-body">
-      <p class="ct-lead">Strategies with a tested edge, for CHRONOS members.</p>
+      <p class="ct-lead">Strategies with a tested edge, for Chronos Edge members.</p>
       <p class="muted">Sign in or create a free account to open this section. Accounts are free for the first year.</p>
       <div class="ct-actions">
         <a class="btn-acc primary" id="ct-signup" href="/signup?next=/copy-trading">Create free account</a>
@@ -630,7 +630,7 @@
 </div>
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-brand"><svg class="inf foot-mark" viewBox="0 0 120 60" aria-hidden="true" focusable="false"><path class="inf-halo2" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/><path class="inf-halo" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/><path class="inf-tube" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/><path class="inf-core" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/></svg><span>CHRONOS</span></div>
+    <div class="foot-brand"><svg class="inf foot-mark" viewBox="0 0 120 60" aria-hidden="true" focusable="false"><path class="inf-halo2" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/><path class="inf-halo" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/><path class="inf-tube" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/><path class="inf-core" d="M60 30C72 18 81 14 91 14C101 14 110 21 110 30C110 39 101 46 91 46C81 46 72 42 60 30C48 18 39 14 29 14C19 14 10 21 10 30C10 39 19 46 29 46C39 46 48 42 60 30Z"/></svg><span>Chronos Edge</span></div>
     <p><b>Past results only.</b> Every number here comes from replaying past MFP candles. It is not a prediction, not financial advice, and no guarantee of profit.</p>
     <p class="muted">A similarity score measures closeness of recent price action, not future performance. Pattern mode is an optional rule-based approximation of supply or demand areas a trader might draw by eye.</p>
     <p class="foot-attr">Charts: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a>, Copyright (c) 2026 TradingView, Inc., Apache License 2.0. Fonts: Geist and Geist Mono (SIL OFL 1.1).</p>
@@ -670,7 +670,7 @@
       <label class="le-wide"><span>Entry conditions <i class="muted">(your notes)</i></span><textarea id="le-entry-notes" maxlength="1000" rows="2"></textarea></label>
       <label class="le-wide"><span>Exit conditions <i class="muted">(your notes: TP/SL logic)</i></span><textarea id="le-exit-notes" maxlength="1000" rows="2"></textarea></label>
     </div>
-    <p class="help">CHRONOS tests the setup type, levels and settings above; your notes are kept with the strategy but are not tested. Fees are always MFP's real fees and swap for each market.</p>
+    <p class="help">Chronos Edge tests the setup type, levels and settings above; your notes are kept with the strategy but are not tested. Fees are always MFP's real fees and swap for each market.</p>
     <div id="le-err" class="err" role="alert" hidden></div>
     <div class="le-btns"><button type="submit" class="run" id="le-save">Save strategy</button><button type="button" class="btn-ghost" id="le-cancel">Cancel</button></div>
   </form>

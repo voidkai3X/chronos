@@ -4,7 +4,7 @@
 Read-only market data: only MFP's public, keyless feed. Never places orders.
 Screenshot reading is optional and uses OPENAI_API_KEY when set.
 """
-import asyncio, json, os, subprocess, sys, tempfile, threading, time
+import asyncio, json, os, re, subprocess, sys, tempfile, threading, time
 
 from flask import Flask, g, jsonify, request, send_from_directory
 from werkzeug.exceptions import RequestEntityTooLarge
@@ -472,13 +472,23 @@ def asset_version():
 _ASSET_V = asset_version()
 
 
+def _signed_in():
+    try:
+        return auth.current_user() is not None
+    except Exception:
+        return False
+
+
 def _html_page(name):
     path = os.path.join(HERE, "static", name)
     with open(path, encoding="utf-8") as f:
         html = f.read()
+    if _signed_in() and "<body" in html:
+        # lets the desktop sidebar render on first paint for signed-in users (the page scripts keep it in sync)
+        html = re.sub(r'<body( class="([^"]*)")?', lambda m: '<body class="is-auth' + ((" " + m.group(2)) if m.group(2) else "") + '"', html, count=1)
     ver = _ASSET_V
     for asset in ("style.css", "app.js", "p2.js", "p3.js", "account.js", "auth.js", "ui.js", "nav.js", "practice.js",
-                  "journal.js", "calc.js",
+                  "journal.js", "calc.js", "landing.js",
                   "vendor/lightweight-charts.standalone.production.js"):
         attr = "href" if asset.endswith(".css") else "src"
         html = html.replace(f'{attr}="/static/{asset}"', f'{attr}="/static/{asset}?v={ver}"', 1)
@@ -519,9 +529,19 @@ def copy_trading_page():
     return _html_page("index.html")
 
 
+@app.get("/backtest")
+def backtest_page():
+    # the backtester at a fixed path, for everyone (signed out visitors reach it from the landing page)
+    return _html_page("index.html")
+
+
 @app.get("/")
 def index():
-    return _html_page("index.html")
+    # signed-in users land in the app (so old bookmarks keep working); signed-out visitors see the landing page,
+    # except for deep links like /?view=library, which still open the backtester
+    if _signed_in() or request.args.get("view"):
+        return _html_page("index.html")
+    return _html_page("landing.html")
 
 
 @app.get("/api/health")

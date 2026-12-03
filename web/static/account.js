@@ -20,6 +20,7 @@ window.fetch = (input, init) => {
 
 function renderAcct() {
   const u = state.user;
+  document.body.classList.toggle("is-auth", !!u);
   $("acct-signin").hidden = !!u;
   $("acct-signup").hidden = !!u;
   $("acct-email").hidden = !u;
@@ -68,7 +69,7 @@ function showTab(t) {
   $("tab-ct").classList.toggle("on", ct);
   $("tab-bt").setAttribute("aria-selected", String(!ct));
   $("tab-ct").setAttribute("aria-selected", String(ct));
-  document.title = ct ? "Copy trading · CHRONOS" : "CHRONOS · Backtest your setup on real market history";
+  document.title = ct ? "Copy trading · Chronos Edge" : "Chronos Edge · Backtest your setup on real market history";
   if (ct) renderCopy();
 }
 function go(e, t, path) {

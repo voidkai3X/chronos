@@ -7,11 +7,11 @@ import os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ST = os.path.join(ROOT, "web", "static")
 PAGES = {  # name: (file, data-page, title, description, scripts)
-    "practice": ("practice.html", "rp", "Blind Replay · CHRONOS", "Practise trading on real historical candles without seeing what comes next.",
+    "practice": ("practice.html", "rp", "Blind Replay · Chronos Edge", "Practise trading on real historical candles without seeing what comes next.",
                  ["vendor/lightweight-charts.standalone.production.js", "nav.js", "practice.js"]),
-    "journal": ("journal.html", "jn", "Trading journal · CHRONOS", "Record your real trades and see evidence-based patterns in your own execution.",
+    "journal": ("journal.html", "jn", "Trading journal · Chronos Edge", "Record your real trades and see evidence-based patterns in your own execution.",
                 ["nav.js", "journal.js"]),
-    "calc": ("calc.html", "calc", "Risk calculator · CHRONOS", "Position size, risk, stop distance, potential profit and loss, and R:R.",
+    "calc": ("calc.html", "calc", "Risk calculator · Chronos Edge", "Position size, risk, stop distance, potential profit and loss, and R:R.",
              ["nav.js", "calc.js"]),
 }
 

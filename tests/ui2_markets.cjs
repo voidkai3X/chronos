@@ -11,7 +11,7 @@ const base = (process.argv[2] || "http://127.0.0.1:8093").replace(/\/$/, "");
     for (const [q, side] of [["BTC", "long"], ["XAU", "short"], ["EURUSD", "long"]]) {
       const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
       const errs = []; page.on("pageerror", e => errs.push(e.message));
-      await page.goto(base + "/", { waitUntil: "networkidle" });
+      await page.goto(base + "/backtest", { waitUntil: "networkidle" });
       await page.fill("#market", q);
       await page.waitForSelector("#ac-list li[data-id]");
       await page.click("#ac-list li[data-id]");

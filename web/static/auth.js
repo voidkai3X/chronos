@@ -12,15 +12,15 @@ const q = next !== "/" ? "?next=" + encodeURIComponent(next) : "";
 let csrf = null;
 
 const COPY = {
-  signin: { title: "Sign in", sub: "Welcome back. Sign in to your CHRONOS account.", btn: "Sign in",
+  signin: { title: "Sign in", sub: "Welcome back. Sign in to your Chronos Edge account.", btn: "Sign in",
     links: `<a href="/forgot${q}">Forgot password?</a><span>New here? <a href="/signup${q}">Create an account</a></span>` },
-  signup: { title: "Create your account", sub: "Save your place for CHRONOS member tools like Copy trading.", btn: "Create account",
+  signup: { title: "Create your account", sub: "Save your place for Chronos Edge member tools like Copy trading.", btn: "Create account",
     links: `<span>Already have an account? <a href="/signin${q}">Sign in</a></span>` },
   forgot: { title: "Reset password", sub: "Enter your account email.", btn: "Send reset link",
     links: `<span><a href="/signin${q}">Back to sign in</a></span>` },
 };
 const c = COPY[mode] || COPY.signin;
-document.title = c.title + " · CHRONOS";
+document.title = c.title + " · Chronos Edge";
 $("auth-h").textContent = c.title;
 $("auth-sub").textContent = c.sub;
 $("auth-submit").querySelector(".txt").textContent = c.btn;

@@ -94,7 +94,7 @@ async function runCompare(page, n) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
     const page = await ctx.newPage();
     page.on("pageerror", e => { throw e; });
-    await page.goto(base + "/", { waitUntil: "networkidle" });
+    await page.goto(base + "/backtest", { waitUntil: "networkidle" });
     await fillSetup(page);
     await page.selectOption("#similar-tf", "1h");
     await openAdv(page);
@@ -132,7 +132,7 @@ async function runCompare(page, n) {
     const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     const mp = await m.newPage();
     mp.on("pageerror", e => { throw e; });
-    await mp.goto(base + "/", { waitUntil: "networkidle" });
+    await mp.goto(base + "/backtest", { waitUntil: "networkidle" });
     await fillSetup(mp);
     await mp.click('#mode [data-mode="every-close"]');
     await mp.selectOption("#similar-tf", "4h");

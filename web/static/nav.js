@@ -58,6 +58,7 @@ window.fetch = (input, init) => {
 const mBtn = $("acct-menu-btn"), menu = $("acct-menu");
 function render() {
   const u = state.user;
+  document.body.classList.toggle("is-auth", !!u);
   $("acct-signin").hidden = !!u; $("acct-signup").hidden = !!u;
   $("acct-signout").hidden = !u;
   if ($("acct-email")) { $("acct-email").hidden = !u; $("acct-email").textContent = u ? u.email : ""; $("acct-email").title = u ? u.email : ""; }

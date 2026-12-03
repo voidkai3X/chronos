@@ -433,7 +433,7 @@ class TestScreenshotAPI(unittest.TestCase):
         self.assertIn("daily screenshot", r.get_json()["error"])
 
     def test_index_is_not_cached_and_assets_are_versioned(self):
-        r = self.c.get("/")
+        r = self.c.get("/backtest")
         self.assertEqual(r.status_code, 200)
         cc = r.headers.get("Cache-Control", "")
         self.assertIn("no-cache", cc)

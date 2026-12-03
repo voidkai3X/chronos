@@ -117,7 +117,7 @@ class TestUploadPlaywright(unittest.TestCase):
             env = os.environ.copy()
             env["NODE_PATH"] = _playwright_node_path()
             r = subprocess.run(
-                ["node", PW, url, shot],
+                ["node", PW, url + "/backtest", shot],
                 cwd=ROOT, capture_output=True, text=True, timeout=120, env=env,
             )
             sys.stdout.write(r.stdout)

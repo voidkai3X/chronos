@@ -154,7 +154,7 @@ function render(s, events) {
   sb.hidden = !sg && !ch;
   if (sg) sb.innerHTML = `<b>${P.esc(sg.name)}</b> · ${P.esc(sg.side || "")} · stop ${sg.stop_pct != null ? P.esc(sg.stop_pct) + "%" : "-"} · R:R ${sg.rr != null ? "1:" + P.esc(sg.rr) : "-"}` +
     (sg.entry_conditions ? `<p><span class="muted">Entry:</span> ${P.esc(sg.entry_conditions)}</p>` : "") + (sg.exit_conditions ? `<p><span class="muted">Exit:</span> ${P.esc(sg.exit_conditions)}</p>` : "") +
-    `<p class="muted small">Check each condition yourself before you enter. CHRONOS does not mark setups for you here.</p>`;
+    `<p class="muted small">Check each condition yourself before you enter. Chronos Edge does not mark setups for you here.</p>`;
   else if (ch) sb.innerHTML = `<b>Challenge</b> · max ${ch.max_risk_pct}% risk per trade · pass +${ch.pass_profit_pct}% · fail -${ch.fail_drawdown_pct}% · ${st.closed}/${ch.max_trades} trades used`;
   $("rp-stats").innerHTML = [
     card("Trades", st.closed, `${st.wins} wins · ${st.losses} losses`),

@@ -59,7 +59,7 @@ function renderAdv(o) {
       row("Profit factor", b => b.profit_factor_infinite ? "no losses" : r2(b.profit_factor)),
       row("Net R", b => sgnR(b.total_r)), row("Max drawdown", b => r2(b.max_drawdown_r) + "R"), row("t-stat", b => r2(b.t_stat))].join("");
     $("adv-wf-note").textContent = (wf.held_up ? "Both parts were positive after costs. " : wf.faded ? "The earlier trades were positive but the later ones were not: the result did not hold up out of sample. " :
-      "The earlier part was not positive after costs. ") + "Nothing was fitted on the earlier part: CHRONOS uses your levels as given, so this shows whether later trades behaved like earlier ones. " + (wf.note || "");
+      "The earlier part was not positive after costs. ") + "Nothing was fitted on the earlier part: Chronos Edge uses your levels as given, so this shows whether later trades behaved like earlier ones. " + (wf.note || "");
   } else {
     wfT.querySelector("thead").innerHTML = ""; wfT.querySelector("tbody").innerHTML = "";
     $("adv-wf-note").textContent = "Fewer than 10 closed trades: too few to split.";
@@ -271,7 +271,7 @@ function fillParams(typ, params) {
   const t = types[typ], ps = (t && t.params) || {};
   $("le-params").innerHTML = Object.entries(ps).map(([k, dv]) => `<label><span>${PARAM_LBL[k] || k}</span>
     <input type="number" step="any" data-k="${k}" value="${params && params[k] != null ? params[k] : dv}" inputmode="decimal"></label>`).join("");
-  $("le-type-note").innerHTML = t ? `<span class="st-kind k-${t.kind}">${t.kind === "rule" ? "Rule-based: CHRONOS detects it" : t.kind === "approx" ? "Approximation: closest CHRONOS rule" : "Your own levels"}</span> ${esc(t.note)}` : "";
+  $("le-type-note").innerHTML = t ? `<span class="st-kind k-${t.kind}">${t.kind === "rule" ? "Rule-based: Chronos Edge detects it" : t.kind === "approx" ? "Approximation: closest Chronos Edge rule" : "Your own levels"}</span> ${esc(t.note)}` : "";
 }
 async function openEditor(s, preset) {
   try { await loadTypes(); } catch (e) { return C.toast("Could not load the strategy types.", "Couldn't open the editor."); }

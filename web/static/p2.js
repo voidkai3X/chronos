@@ -103,7 +103,7 @@ function drawStratRows() {
   const opts = TYPE_ORDER.map(([g, ks]) => `<optgroup label="${g}">${ks.filter(k => types[k]).map(k => `<option value="${k}">${esc(types[k].label)}</option>`).join("")}</optgroup>`).join("");
   $("strat-list").innerHTML = stratRows.map((s, i) => {
     const t = types[s.type], ps = t.params || {};
-    const kind = t.kind === "rule" ? "Rule-based: CHRONOS detects it" : t.kind === "approx" ? "Approximation: closest CHRONOS rule" : "Your own levels";
+    const kind = t.kind === "rule" ? "Rule-based: Chronos Edge detects it" : t.kind === "approx" ? "Approximation: closest Chronos Edge rule" : "Your own levels";
     return `<div class="st-row" data-i="${i}">
       <div class="st-top"><span class="st-n">${i + 1}</span>
         <input class="st-name" type="text" maxlength="48" placeholder="${esc(t.label)}" value="${esc(s.name || "")}" aria-label="Name for strategy ${i + 1}">
@@ -303,7 +303,7 @@ function renderInfo() {
 function statusAt(k) {
   const t = RP.trade, b = RP.bars[k], sgn = RP.o.setup.side === "short" ? -1 : 1;
   const { signal, fill, exit } = RP.idx, when = wat(b[0]);
-  if (k < signal) return `Before the signal (${when} WAT): the candles CHRONOS could see when it decided.`;
+  if (k < signal) return `Before the signal (${when} WAT): the candles Chronos Edge could see when it decided.`;
   if (fill < 0 || k < fill) return `Order resting at ${px(t.entry)} since ${wat(t.placed)} WAT. Waiting ${hm(b[0] + RP.step - t.placed)}${fill < 0 ? "; it never filled" : ""}.`;
   if (exit >= 0 && k >= exit) {
     const head = t.status === "tp" ? "Target hit" : t.status === "sl" ? "Stop hit" : "Time stop";

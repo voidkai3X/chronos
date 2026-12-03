@@ -124,7 +124,7 @@ const crypto = require("crypto");
     step("journal: calendar, insights (with counts), monthly report");
 
     // ---------------- desktop nav on the backtester + Phase 1 additions on a real backtest
-    await page.goto(base + "/", { waitUntil: "networkidle" });
+    await page.goto(base + "/backtest", { waitUntil: "networkidle" });
     await page.fill("#market", "BTC");
     await page.waitForSelector("#ac-list li[data-id]");
     await page.click("#ac-list li[data-id]");
@@ -148,7 +148,7 @@ const crypto = require("crypto");
     await page.locator("#sizing-row").scrollIntoViewIfNeeded();
     await shot(page, "bp-backtest-sizing-desktop.png");
     step("backtest: recovery factor, max concurrent, sizing row, reproducibility line and config download");
-    await page.goto(base + "/", { waitUntil: "networkidle" });
+    await page.goto(base + "/backtest", { waitUntil: "networkidle" });
     for (const k of ["bt", "cmp", "lib", "rp", "jn", "calc", "ct"]) assert(await page.isVisible(`.nav [data-nav="${k}"]`), "desktop nav item " + k);
     assert(!(await page.isVisible("#nav-more")), "More is phone-only");
     await shot(page, "bp-nav-desktop.png");

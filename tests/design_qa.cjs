@@ -82,7 +82,7 @@ async function fillSetup(page) {
     // one throwaway account for the signed-in views (account menu, library)
     {
       const c = await browser.newContext(); const p = await c.newPage();
-      await p.goto(base + "/", { waitUntil: "networkidle" });
+      await p.goto(base + "/backtest", { waitUntil: "networkidle" });
       const r = await p.evaluate(async ([email, password]) => {
         const me = await (await fetch("/api/auth/me", { cache: "no-store" })).json();
         const r = await fetch("/api/auth/signup", { method: "POST", headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf }, body: JSON.stringify({ email, password }) });
@@ -100,9 +100,9 @@ async function fillSetup(page) {
       // sign-in page (signed out context)
       const anon = await browser.newContext({ viewport: { width: W, height: 844 }, isMobile: mob && W < 700, hasTouch: mob });
       const ap = await anon.newPage(); await ap.goto(base + "/signin", { waitUntil: "networkidle" }); await check(ap, W, "sign-in page");
-      await ap.goto(base + "/", { waitUntil: "networkidle" }); await check(ap, W, "home signed out"); await snap(ap, W, "home-signed-out"); await anon.close();
+      await ap.goto(base + "/backtest", { waitUntil: "networkidle" }); await check(ap, W, "home signed out"); await snap(ap, W, "home-signed-out"); await anon.close();
 
-      await page.goto(base + "/", { waitUntil: "networkidle" });
+      await page.goto(base + "/backtest", { waitUntil: "networkidle" });
       await page.waitForSelector("#acct-menu-btn:not([hidden])");
       await check(page, W, "home"); await snap(page, W, "home-form");
       await page.click("#adv-cfg > summary"); await top(page, "#sec-b");
@@ -164,7 +164,7 @@ async function fillSetup(page) {
     }
   } finally {
     const c = await browser.newContext({ storageState: state || undefined }); const p = await c.newPage();
-    await p.goto(base + "/", { waitUntil: "networkidle" }).catch(() => {});
+    await p.goto(base + "/backtest", { waitUntil: "networkidle" }).catch(() => {});
     const st = await p.evaluate(async pw => {
       const me = await (await fetch("/api/auth/me", { cache: "no-store" })).json();
       if (!me.user) return "not signed in";

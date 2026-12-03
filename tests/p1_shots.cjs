@@ -46,7 +46,7 @@ async function runAndCheck(page) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, acceptDownloads: true });
     const page = await ctx.newPage();
     page.on("pageerror", e => { throw e; });
-    await page.goto(base + "/", { waitUntil: "networkidle" });
+    await page.goto(base + "/backtest", { waitUntil: "networkidle" });
     assert(await page.isVisible("#try-example"), "example button in empty state");
     await page.screenshot({ path: path.join(out, "p1-desktop-form.png") });
     ok("desktop empty state");
@@ -71,7 +71,7 @@ async function runAndCheck(page) {
     ok("desktop results screenshots");
 
     // ---------------- screenshot review (mocked vision)
-    await page.goto(base + "/", { waitUntil: "networkidle" });
+    await page.goto(base + "/backtest", { waitUntil: "networkidle" });
     await page.setInputFiles("#shot-file", { name: "chart.png", mimeType: "image/png", buffer: PNG });
     await page.click("#shot-run");
     await page.waitForSelector("#shot-review:not([hidden]) table.sr", { timeout: 60000 });
@@ -91,7 +91,7 @@ async function runAndCheck(page) {
       userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36" });
     const mp = await m.newPage();
     mp.on("pageerror", e => { throw e; });
-    await mp.goto(base + "/", { waitUntil: "networkidle" });
+    await mp.goto(base + "/backtest", { waitUntil: "networkidle" });
     await mp.screenshot({ path: path.join(out, "p1-mobile-top.png") });
     await (await mp.$(".form-panel")).screenshot({ path: path.join(out, "p1-mobile-form.png") });
     await mp.evaluate(() => document.getElementById("empty").scrollIntoView());

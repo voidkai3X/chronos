@@ -256,7 +256,7 @@ function applyShot(j) {
   }).join("");
   const needs = (j.missing || []).length || (j.low_confidence || []).length || Object.keys(sug).length;
   box.innerHTML = `<p>${esc(j.review || "Review these fields before you run the test.")}</p>` +
-    (rows ? `<div class="tbl-wrap sr-wrap"><table class="sr"><thead><tr><th>Field</th><th>Read as</th><th>Confidence · what CHRONOS did</th></tr></thead><tbody>${rows}</tbody></table></div>` : "") +
+    (rows ? `<div class="tbl-wrap sr-wrap"><table class="sr"><thead><tr><th>Field</th><th>Read as</th><th>Confidence · what Chronos Edge did</th></tr></thead><tbody>${rows}</tbody></table></div>` : "") +
     (j.notes ? `<p class="muted small">Note from the reader: ${esc(j.notes)}</p>` : "") +
     (needs ? `<div class="sr-actions"><button type="button" class="btn-ghost sm" id="shot-ok">These look right</button><span class="muted small">Highlighted fields must be edited or confirmed before the test runs.</span></div>` : "");
   box.hidden = false;
@@ -338,7 +338,7 @@ let hadResult = false;
 let busyTimer = null, busyT0 = 0;
 const BUSY_STEPS = [[0, "Loading price history for this market..."], [4, "Finding past setups and replaying each trade candle by candle..."],
   [15, "Still working. The first run on a market downloads its history, which can take up to a minute."],
-  [60, "Taking longer than usual. The price data source may be slow; CHRONOS keeps retrying for a while."]];
+  [60, "Taking longer than usual. The price data source may be slow; Chronos Edge keeps retrying for a while."]];
 function tickBusy() {
   const s = Math.floor((Date.now() - busyT0) / 1000);
   let txt = BUSY_STEPS[0][1]; BUSY_STEPS.forEach(([t, m]) => { if (s >= t) txt = m; });
@@ -370,7 +370,7 @@ function errKind(msg, status) {
   if (status === 503 || status === 504 || /busy|unavailable|timed out|source/.test(m))
     return ["Market data is unavailable right now", "The price feed (and its backups) did not answer in time. Nothing was calculated, so there is no partial result. Wait a minute and try again; a cached market is usually fast."];
   if (/not enough|history|candles/.test(m))
-    return ["Not enough price history", "CHRONOS will not fill in missing candles or guess results. Try a market with longer history or a shorter test window."];
+    return ["Not enough price history", "Chronos Edge will not fill in missing candles or guess results. Try a market with longer history or a shorter test window."];
   if (status === 429) return ["Too many tests at once", "Wait a few seconds, then try again."];
   return ["The test could not run", "Check the market and levels, then try again."];
 }
