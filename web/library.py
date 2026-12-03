@@ -126,7 +126,7 @@ def validate_spec(d):
         rr=round(_num(d, "rr", 0.2, 20), 4),
         expiry=_dur(d.get("expiry") or "72h", 3600_000, 14 * 86400_000, "expiry"),
         max_hold=_dur(d.get("max_hold") or "7d", 3600_000, 30 * 86400_000, "time stop", allow_none=True),
-        days=int(_num(d, "days", 30, 90, 90)),
+        days=int(_num(d, "days", 30, 180, 180)),
         slippage=_num(d, "slippage", 0, 100 if unit == "bps" else 1000, 1 if unit == "bps" else 0),
         slippage_unit=unit, allow_overlap=bool(d.get("allow_overlap")),
         entry_conditions=_text(d, "entry_conditions", TEXT_MAX),

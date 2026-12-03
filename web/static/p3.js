@@ -288,7 +288,7 @@ async function openEditor(s, preset) {
   $("le-tf").value = sp.tf || "1h"; $("le-htf").value = sp.htf_confirm || "off";
   $("le-entry").value = sp.entry_offset_pct ?? 0; $("le-stop").value = sp.stop_pct ?? 1; $("le-rr").value = sp.rr ?? 2;
   $("le-expiry").value = sp.expiry || "72h"; $("le-maxhold").value = sp.max_hold || "7d";
-  $("le-days").value = sp.days || 90; $("le-slip").value = sp.slippage ?? 1; $("le-slip-unit").value = sp.slippage_unit || "bps";
+  $("le-days").value = sp.days || 180; $("le-slip").value = sp.slippage ?? 1; $("le-slip-unit").value = sp.slippage_unit || "bps";
   $("le-trend").checked = !!sp.trend_filter; $("le-overlap").checked = !!sp.allow_overlap;
   $("le-entry-notes").value = sp.entry_conditions || ""; $("le-exit-notes").value = sp.exit_conditions || "";
   fillParams($("le-type").value, sp.rule_params);

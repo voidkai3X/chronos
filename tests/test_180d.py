@@ -43,6 +43,19 @@ class T(unittest.TestCase):
         self.assertIn('id="days" type="range" min="30" max="180" step="1" value="180"', h)
         self.assertIn('<b id="days-v">180</b>', h)
 
+    def test_library_allows_180(self):
+        import library
+        spec = dict(name="Window", setup_type="similar", side="long", markets=["binance|BTCUSDT"],
+                    tf="1h", stop_pct=1, rr=2, days=180)
+        _name, _desc, cleaned = library.validate_spec(spec)
+        self.assertEqual(cleaned["days"], 180)
+        _name, _desc, cleaned = library.validate_spec(dict(spec, days=None))
+        self.assertEqual(cleaned["days"], 180)
+        with self.assertRaises(ValueError):
+            library.validate_spec(dict(spec, days=181))
+        js = open(os.path.join(ROOT, "web/static/p3.js")).read()
+        self.assertIn('$("le-days").value = sp.days || 180;', js)
+
     def test_binance_perp_first_no_bybit(self):
         out = S.backups_for(MKT, okx={"BTC-USDT-SWAP"}, bybit={"BTCUSDT"}, binance={"BTCUSDT"})
         self.assertEqual(out, [("binance", "BTCUSDT", 1.0)])
