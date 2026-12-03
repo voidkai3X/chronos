@@ -612,8 +612,8 @@ def backups_for(m, okx=None, bybit=None, binance=None):
     if mid in OVERRIDES:
         lst = list(OVERRIDES[mid])
         bz = BINANCE_PERP.get(mid)
-        if bz and bz in binance:  # Binance perp first; Bybit/OKX only if Binance has none
-            return [("binance", bz, 1.0)] + [(s, sym, 1.0) for s, sym in lst if s in ("yahoo", "dukascopy")]
+        if bz and bz in binance:  # Binance first; keep OKX/Bybit after it in case Binance cannot be reached
+            return [("binance", bz, 1.0)] + [(s, sym, 1.0) for s, sym in lst]
         return [(s, sym, 1.0) for s, sym in lst]
     if m["provider"] == "veranta" and coin in FX:
         out = [("bybit", BYBIT_FX[coin], 1.0)] if coin in BYBIT_FX else []
@@ -625,8 +625,8 @@ def backups_for(m, okx=None, bybit=None, binance=None):
         if base.startswith("1000"):
             base, mult = base[4:], 1000.0
         out = []
-        if coin in binance:  # same symbol and price scale as MFP's Binance market: Binance perp only
-            return [("binance", coin, 1.0)]
+        if coin in binance:  # Binance first; OKX/Bybit stay behind it if Binance fails
+            out.append(("binance", coin, 1.0))
         if f"{base}-USDT-SWAP" in okx:
             out.append(("okx", f"{base}-USDT-SWAP", mult))
         if coin in bybit:

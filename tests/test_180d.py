@@ -58,7 +58,7 @@ class T(unittest.TestCase):
 
     def test_binance_perp_first_no_bybit(self):
         out = S.backups_for(MKT, okx={"BTC-USDT-SWAP"}, bybit={"BTCUSDT"}, binance={"BTCUSDT"})
-        self.assertEqual(out, [("binance", "BTCUSDT", 1.0)])
+        self.assertEqual(out, [("binance", "BTCUSDT", 1.0), ("okx", "BTC-USDT-SWAP", 1.0), ("bybit", "BTCUSDT", 1.0)])
         # no Binance perp: Bybit/OKX fallback as before
         out = S.backups_for(NOBN, okx={"AAA-USDT-SWAP"}, bybit={"AAAUSDT"}, binance=set())
         self.assertEqual([s for s, _, _ in out], ["okx", "bybit"])
