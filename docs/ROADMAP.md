@@ -1,6 +1,6 @@
 # CHRONOS roadmap
 
-Status as of 27 Nov 2026 (WAT). Phases 1, 2 and 3 are built and tested. The full product blueprint is mapped item by item in [BLUEPRINT_GAP.md](BLUEPRINT_GAP.md); its Phase 1 gaps and Phase 2 (Blind Replay, Trading Journal, Risk Calculator, weekly and monthly reports) are built on the `blueprint-p1p2` branch.
+Status as of 3 Dec 2026 (WAT). Phases 1, 2 and 3 are built and tested. The full product blueprint is mapped item by item in [BLUEPRINT_GAP.md](BLUEPRINT_GAP.md); its Phase 1 gaps and Phase 2 (Blind Replay, Trading Journal, Risk Calculator, weekly and monthly reports) are built on the `blueprint-p1p2` branch.
 
 | # | Area | Phase | Status |
 | --- | --- | --- | --- |
@@ -18,7 +18,8 @@ Status as of 27 Nov 2026 (WAT). Phases 1, 2 and 3 are built and tested. The full
 | - | Advanced analytics: walk-forward split, confidence ranges, funding costs | 3 | Done for earlier-vs-later (out-of-sample) split, bootstrap ranges for expectancy and win rate, and Monte Carlo drawdown range. Funding is still not modelled |
 | B1 | Blueprint Phase 1 gaps: recovery factor, max concurrent positions, position sizing display, reproducibility (engine version, data fingerprint, config download) | B1 | Built on `blueprint-p1p2` |
 | B2 | Blueprint Phase 2: Blind Replay (Practice, Strategy, Challenge), Trading Journal with reports and evidence-gated observations, Risk Calculator | B2 | Built on `blueprint-p1p2` (journal screenshots wait for file storage) |
-| B3-B5 | Strategy Builder, Edge Discovery Engine, Strategy Lab page, Edge Monitor and alerts, economic events, benchmarking, PDF reports, community library | B3-B5 | Not started; see BLUEPRINT_GAP.md for the infrastructure each needs |
+| B3 | Blueprint Phase 3: Strategy Builder (visual IF/THEN, AND/OR, RSI, MACD, Supertrend, EMA cross, sweep, FVG, breakout, zone retest, 4h trend), curve-fit guard (locked settings, later period, second market), Edge Discovery (up to 11 combinations, multiple-testing bar), Strategy Lab page | B3 | Built on `phase3-strategy-lab`; see [STRATEGY_LAB.md](STRATEGY_LAB.md). VWAP left out: the candles carry no volume |
+| B4-B5 | Edge Monitor and alerts, economic events, benchmarking, PDF reports, community library | B4-B5 | Not started; see BLUEPRINT_GAP.md for the infrastructure each needs |
 
 ## Rules for every phase
 - Keep the brand: dark green background, green accents, infinity logo, Nunito, minimal layout.

@@ -89,11 +89,12 @@ source), benchmarking, PDF reports, the community library, a dashboard home page
 | Gaps / missing candles | Live | gap-through-stop exits at the open; gaps reported, never filled in |
 | Timezone handling | Live | engine in UTC; UI shows WAT (UTC+1) with labels |
 
-## 3. Edge Discovery Engine — Missing (Phase 3)
-Building blocks exist (sweep, FVG, zone/BOS rules, HTF confirmation, condition tags, Edge Score, out-of-sample split).
-Missing: a condition catalogue with written detection rules, combination runner (A, A+B, A+B+C on identical data),
-multiple-testing control (fewer combinations, out-of-sample confirmation, penalty in the score), results table.
-No new infrastructure; heavier runs will be slow on the free instance (see decision 2).
+## 3. Edge Discovery Engine — **Added on `phase3-strategy-lab`**
+Strategy Lab > Edge Discovery (`/lab`, `strategy_lab.py discover`, docs/STRATEGY_LAB.md): pick 2 to 4 catalogue
+conditions; each alone, every pair and the full set run on identical candles and window (cap 4 conditions = at
+most 11 combinations). Table with trades, win rate, expectancy, profit factor, max drawdown, t, Edge Score and the
+later-period result. Multiple-testing control: number of tries shown, Bonferroni t bar, no lead named without
+30+ trades and a positive later period, too-few-trades flags.
 
 ## 4. Blind Replay — **Added on this branch**
 | Item | Status |
@@ -110,11 +111,13 @@ No new infrastructure; heavier runs will be slow on the free instance (see decis
 | Challenge mode | Added: fixed rules (start 10,000 virtual, max 1% risk per trade, fail at -5%, pass at +6%, at most 10 trades, longer window) |
 | Leaderboards / shared challenges | Missing (Phase 5, community) |
 
-## 5. Strategy Builder — Partial / Missing (Phase 3)
-Partial: saved strategies with setup type, rule parameters and free-text entry/exit notes. Missing: visual IF/THEN
-builder with AND/OR, condition catalogue, exit rules beyond fixed R:R and time stop. Natural-language rules:
-**needs infrastructure** (AI credit, decision 4), with mandatory confirmation of the parsed rules and explicit
-"ambiguous" flags.
+## 5. Strategy Builder — **Added on `phase3-strategy-lab`** (except natural language)
+Visual IF/THEN builder in Strategy Lab: condition catalogue with written rules (liquidity sweep, fair value gap
+retest, breakout, zone retest, EMA crossover, 4h trend, RSI, MACD, Supertrend), AND/OR with one level of groups,
+long/short, ATR or signal-candle stop, one take-profit at an R multiple, plain-words confirmation before every
+test, save to My strategies, run through the existing engine. Curve-fit guard: locked settings with a settings
+id, earlier-vs-later split by time, optional second market. Not built: VWAP (candles carry no volume),
+natural-language rules (needs AI credit, decision 4), pasted Pine / MFP Custom Script.
 
 ## 6. Trading Journal — **Added on this branch** (except uploads)
 | Item | Status |
@@ -134,10 +137,10 @@ Needs a scheduled job (cron or worker, decision 3) to rerun saved strategies on 
 snapshots, rolling-window statistics, and an alert channel (email). The statistics (rolling expectancy, baseline vs
 recent comparison with a significance test) can reuse the Edge Score maths.
 
-## 8. Strategy Lab — Partial (Phase 3)
-Live: compare 2 to 6 strategies on identical data (`/api/strategies`), timeframe sweep, condition splits, equity
-overlay, library compare. Missing: one Lab page that groups builder, discovery and comparison; consistency and
-condition-sensitivity columns in the comparison; same strategy across timeframes in one comparison view.
+## 8. Strategy Lab — **Added on `phase3-strategy-lab`** (page), Partial (comparison columns)
+One `/lab` page and nav entry grouping Strategy Builder, Edge Discovery and a link to the existing Compare view
+(all existing nav items kept, Copy trading included). Still missing: consistency and condition-sensitivity
+columns in the comparison; same strategy across timeframes in one comparison view.
 
 ## 9. Edge Score — Live
 `edge_score.py`, `docs/EDGE_SCORE.md`: expectancy, t-stat, sample size, profit factor, Monte Carlo drawdown, time and
