@@ -1262,3 +1262,89 @@ body:not(.is-auth){--bnav-h:0px;padding-bottom:0}
 .page-wrap .form-panel{padding:24px}
 @media(max-width:980px){ .page-wrap .form-panel{padding:16px} }
 .grid3 .lbl{align-items:flex-end;min-height:40px;flex-wrap:wrap}
+
+/* =====================================================================================================
+   Soft layout pass (nkwadaa-inspired, kept dark green): big rounded cards, diffuse lifted shadows, pill buttons,
+   pill-shaped selected nav item, small uppercase labels with an accent tick, rounded-square icon chips.
+   ===================================================================================================== */
+:root{
+  --r-sm:12px; --r-md:16px; --r-lg:24px; --r-xl:28px;
+  --elev-1:0 1px 0 rgba(255,255,255,.05) inset,0 8px 32px -12px rgba(0,0,0,.55),0 2px 6px -2px rgba(0,0,0,.3);
+  --elev-2:0 1px 0 rgba(255,255,255,.07) inset,0 16px 48px -16px rgba(0,0,0,.65),0 4px 12px -4px rgba(0,0,0,.3);
+  --chip-lime:rgba(var(--accent-rgb),.12); --chip-mint:rgba(94,234,212,.10); --chip-sand:rgba(214,178,95,.12); --chip-lilac:rgba(var(--cool-rgb),.14);
+}
+body{background:linear-gradient(180deg,#0a160d 0%,#07110a 40%,#050c08 100%) fixed}
+.panel,.lp-card{border-radius:var(--r-xl);border-color:rgba(170,255,170,.09);
+  background:linear-gradient(180deg,rgba(18,40,26,.82),rgba(10,24,16,.92));box-shadow:var(--elev-1)}
+.card,.empty-get,.rr-line,.lp-tool{border-radius:var(--r-lg)}
+.card{box-shadow:var(--elev-1);padding:16px 24px}
+.fsec{padding:24px 32px}
+.panel{padding:32px}
+.form-panel{padding:0}
+.page-wrap .form-panel{padding:32px}
+input[type=text],input[type=number],input[type=email],input[type=password],input[type=search],input[type=url],input[type=date],input[type=datetime-local],select,textarea{border-radius:var(--r-sm);background:rgba(4,10,6,.55);border-color:rgba(170,255,170,.1)}
+.toggle{border-radius:999px;padding:4px}
+.toggle button{border-radius:999px}
+.rtabs{border-radius:999px;padding:4px}
+.rtabs button{border-radius:999px}
+/* pill buttons */
+.run,.btn-acc,.btn-ghost,.acct-btn,.lp .btn{border-radius:999px}
+.run{letter-spacing:.02em;text-transform:none;font-size:15px;box-shadow:0 12px 32px -12px rgba(var(--accent-rgb),.55)}
+.run-bar{padding:16px 32px 24px}
+.btn-ghost,.btn-acc{padding:0 24px}
+.btn-ghost.sm{padding:0 16px}
+/* small uppercase labels with a short vertical accent tick */
+.panel-title h2,.lp-eyebrow,.tagline,.page-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font:500 12px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--text-2)}
+.panel-title h2::before,.lp-eyebrow::before,.tagline::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--accent);flex:none}
+.tagline,.lp-eyebrow{color:var(--accent-soft)}
+.step-hint{font:400 12px var(--sans);letter-spacing:0;color:var(--text-3)}
+.panel-h{font-size:15px}
+/* icon chips: rounded squares in soft tints, next to section titles */
+.fsec-n{width:40px;height:40px;border-radius:12px;font:500 14px var(--sans);background:var(--chip-lime);border-color:transparent;color:var(--accent-soft)}
+.fsec:nth-of-type(2) .fsec-n{background:var(--chip-mint);color:#9be8da}
+.fsec:nth-of-type(3) .fsec-n{background:var(--chip-sand);color:#e6cd8f}
+.fsec:nth-of-type(4) .fsec-n{background:var(--chip-lilac);color:#c4bbff}
+.fsec-h{gap:16px;align-items:center}
+.fsec-h h3{font-size:16px}
+.lp-card .n{width:48px;height:48px;border-radius:14px;font-size:16px;background:var(--chip-lime);border-color:transparent;color:var(--accent-soft)}
+.lp-card:nth-child(2) .n{background:var(--chip-mint);color:#9be8da}
+.lp-card:nth-child(3) .n{background:var(--chip-lilac);color:#c4bbff}
+.lp-card{padding:40px 32px}
+/* sidebar: softer, selected item is a rounded pill */
+@media(min-width:981px){
+  body.is-auth{--side-w:264px}
+  body.is-auth .topbar{background:linear-gradient(180deg,rgba(14,32,21,.9),rgba(7,15,10,.96));box-shadow:24px 0 64px -40px rgba(0,0,0,.8)}
+  body.is-auth .topbar-in{padding:32px 16px 24px}
+  body.is-auth .nav button,body.is-auth .nav a.tab{height:48px;border-radius:999px;padding:0 24px;font-size:14.5px}
+  body.is-auth .nav button:hover,body.is-auth .nav a.tab:hover{background:rgba(var(--accent-rgb),.05)}
+  body.is-auth .nav button.on,body.is-auth .nav a.tab.on{background:rgba(var(--accent-rgb),.13);color:var(--accent-soft);box-shadow:0 0 0 1px rgba(var(--accent-rgb),.12) inset}
+  body.is-auth .nav button.on::after,body.is-auth .nav a.tab.on::after{display:none}
+  body.is-auth .nav [data-nav="cmp"]{border-radius:999px;border-top:0;height:48px;padding-top:0;margin-top:24px}
+  body.is-auth .acct-menu-btn{border-radius:999px;min-height:48px}
+}
+/* hero: calm, roomy */
+.hero-in{padding:40px 40px 24px}
+.hero h1{font-size:clamp(28px,2.6vw,38px)}
+.hero-pills li{border-radius:999px}
+.wrap{padding:24px 40px 56px;gap:40px}
+.page-head-in{padding:40px 40px 24px}
+.empty{border-radius:var(--r-xl)}
+.lp-demo{border-radius:var(--r-xl)}
+.lp-hero{padding:72px 0 112px}
+.lp-sec{padding-bottom:112px}
+.lp-top .btn.quiet{border-radius:999px}
+.acct-menu{border-radius:var(--r-lg)}
+.more-sheet{border-radius:var(--r-lg)!important}
+@media(max-width:980px){
+  .panel,.page-wrap .form-panel{padding:24px 16px;border-radius:var(--r-lg)}
+  .form-panel{padding:0!important}
+  .fsec{padding:24px 16px}
+  .run-bar{padding:16px}
+  .hero-in,.page-head-in{padding:24px 16px 16px}
+  .wrap{padding:16px 16px 32px}
+  .lp-card{padding:24px}
+  .lp-hero{padding:32px 0 64px}
+  .nav{border-radius:24px 24px 0 0}
+  .nav button.on,.nav a.tab.on{background:rgba(var(--accent-rgb),.13);color:var(--accent-soft);border-radius:999px}
+  .nav button.on::after,.nav a.tab.on::after{display:none}
+}
