@@ -1374,7 +1374,7 @@ input[type=text],input[type=number],input[type=email],input[type=password],input
 .lab-row-btns{display:flex;align-items:center;gap:12px;margin-top:12px}
 .lab-confirm,.lab-save{margin-top:18px;padding:14px;border:1px solid rgba(var(--accent-rgb),.28);border-radius:var(--r-md);background:rgba(var(--accent-rgb),.04)}
 .lab-confirm h3,.lab-save h3{font:500 14px var(--sans);margin:0 0 8px}
-.lab-rules{margin:0;padding-left:20px;color:var(--text);font-size:13px;line-height:1.55;white-space:pre-wrap}
+.lab-rules{margin:0;padding-left:0;list-style:none;color:var(--text);font-size:13px;line-height:1.55;white-space:pre-wrap}
 .lab-rules li{margin:4px 0}
 .lab-notes{margin:12px 0 0;padding-left:18px;color:var(--text-2);font-size:13px;line-height:1.55}
 .lab-notes li{margin:4px 0}
