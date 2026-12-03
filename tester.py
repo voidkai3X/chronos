@@ -1461,7 +1461,7 @@ def run_market(m, a, g_user, mode, end_ms, start_ms, warm, expiry, sl_buffer, sl
         trades, setups, skipped = R.replay_rule(
             base, a.rule, json.loads(a.rule_params or "{}"), g, tf=tf, allow_overlap=allow_overlap, gate=gate,
             expiry_ms=expiry, **common)
-        basis = f"{R.RULES[a.rule]['label'].lower()} signals on {tf} candles"
+        basis = f"{R.rule_label(a.rule).lower()} signals on {tf} candles"
     else:
         tfs = STEP[tf]
         trades, skipped = replay(base, h4, g, mode=a.geometry, expiry_ms=expiry, trend_filter=a.trend_filter,
@@ -1582,7 +1582,7 @@ def build_parser():
                     help="only take a setup when the higher-timeframe trend agrees (EMA20 rising and close above it for "
                          "a long), using HTF candles closed at the signal time")
     import strategies as _R
-    ap.add_argument("--rule", default=None, choices=list(_R.RULES),
+    ap.add_argument("--rule", default=None, choices=list(_R.RULE_CHOICES),
                     help="rule mode: ema_cross, breakout, liquidity_sweep or fvg (see strategies.py)")
     ap.add_argument("--rule-params", default=None, help='rule mode: JSON parameters, e.g. {"fast": 20, "slow": 50}')
     ap.add_argument("--tf-sweep", default=None,
@@ -1866,7 +1866,7 @@ def run_setup(a, mode, ctx, sl_buffer, sl_src, basket):
         import strategies as R
         rp = R.clean_params(a.rule, json.loads(a.rule_params or "{}"))
         params.update(placement=R.describe(a.rule, rp, setup_tf_of(a, mode), g["rr"]), rule=a.rule, rule_params=rp,
-                      rule_label=R.RULES[a.rule]["label"])
+                      rule_label=R.rule_label(a.rule))
     else:
         tf = setup_tf_of(a, mode)
         params.update(placement=f"every {tf} close when flat (" + (

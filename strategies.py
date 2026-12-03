@@ -44,8 +44,19 @@ RULES = {
 }
 
 
+BUILDER = "builder"  # a Strategy Builder rule set (builder.py); its params are the rule set itself
+RULE_CHOICES = tuple(RULES) + (BUILDER,)
+
+
+def rule_label(rule):
+    return "Strategy Builder rules" if rule == BUILDER else RULES[rule]["label"]
+
+
 def clean_params(rule, params):
     """Defaults filled in, numbers checked. Raises ValueError on anything out of bounds."""
+    if rule == BUILDER:
+        import builder as B
+        return B.clean_spec(params)
     if rule not in RULES:
         raise ValueError(f"unknown rule '{rule}' (use {', '.join(RULES)})")
     spec = RULES[rule]
@@ -142,7 +153,12 @@ def replay_rule(base, rule, params, g, tf="1h", fee_pct=0.0, swap_pct_day=0.0, s
     atr = T.atr_series(bars)
     bt = [b[0] for b in base]
     trades, busy, found, skipped = [], 0, 0, 0
-    for i, etype, entry, sl, valid, meta in signals(bars, atr, rule, p, sgn):
+    if rule == BUILDER:
+        import builder as B
+        sigs = B.signals(bars, atr, p, sgn, step, base=base)
+    else:
+        sigs = signals(bars, atr, rule, p, sgn)
+    for i, etype, entry, sl, valid, meta in sigs:
         t = bars[i][0] + step  # the signal candle has closed
         if start_ms and t < start_ms:
             continue
@@ -175,5 +191,9 @@ def replay_rule(base, rule, params, g, tf="1h", fee_pct=0.0, swap_pct_day=0.0, s
 
 def describe(rule, params, tf, rr):
     p = clean_params(rule, params)
+    if rule == BUILDER:
+        n = sum(1 for _ in __import__("builder").leaves(p))
+        return (f"Strategy Builder rules ({n} condition{'s' if n != 1 else ''}) on {tf} candles: market entry when the "
+                f"rules turn true on a closed candle, one take-profit at {rr:.2f}R. The full rule list is in the result.")
     ptxt = ", ".join(f"{k} {v:g}" for k, v in p.items())
     return f"{RULES[rule]['label']} on {tf} candles ({ptxt}), target {rr:.2f}R. {RULES[rule]['doc']}"
