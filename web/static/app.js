@@ -59,7 +59,9 @@ function loadPrice() {
     if (!chosen || chosen.market_id !== id) return null;
     if (j.error) { setPrice("price unavailable", "bad"); refPrice = null; return null; }
     refPrice = j.price;
-    setPrice(fmt(j.price) + " · last 15m close", "");
+    let txt = fmt(j.price) + " · last 15m close";
+    if (j.source_label && !String(j.source_label).toLowerCase().startsWith("mfp")) txt += " · " + j.source_label;
+    setPrice(txt, "");
     updateRR();
     return j.price;
   }).catch(() => { setPrice("price unavailable", "bad"); return null; });

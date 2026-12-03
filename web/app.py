@@ -583,7 +583,7 @@ def markets():
 
 @app.get("/api/price")
 def price():
-    """Last closed 15m close on the MFP feed: the same reference price the engine uses."""
+    """Last closed 15m close. MFP feed first; if that feed cannot be reached, the same backup sources the tester uses."""
     name = request.args.get("market", "")
     try:
         m = resolve(name)
@@ -595,16 +595,25 @@ def price():
     now = int(time.time() * 1000)
     step = tester.STEP["15m"]
     end = now - now % step
+    import sources
     try:
-        bars = asyncio.run(tester._fetch_chunks(m["provider"], m["coin"], "15m", [(end - 12 * step, end)]))
+        bars, prov = sources.load(m, "15m", end - 12 * step, end, kind=tester.asset_class(m), use_backups=True)
     except Exception as e:
-        import sources
         return err(sources.friendly_source_error(e) or "Price data source is busy, try again in a minute", 503)
     if not bars:
-        return err("no recent candles from MFP for this market", 502)
-    t = max(bars)
-    payload = dict(market_id=m["market_id"], symbol=m["symbol"], price=bars[t][4], bar_open_ms=t,
-                   note="last closed 15m close on the MFP feed (the tester's reference price)")
+        return err("no recent candles for this market", 502)
+    last = bars[-1]
+    t = last[0]
+    src_label = src_name = None
+    for sg in prov.get("segments") or []:
+        if sg.get("from_ms", 0) <= t < sg.get("to_ms", 0):
+            src_label = sg.get("label")
+            src_name = sg.get("source")
+    note = "last closed 15m close"
+    if src_label:
+        note = f"{note} ({src_label})"
+    payload = dict(market_id=m["market_id"], symbol=m["symbol"], price=last[4], bar_open_ms=t,
+                   note=note, source=src_name, source_label=src_label)
     _price_cache[m["market_id"]] = (time.time(), payload)
     return jsonify(payload)
 

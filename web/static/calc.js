@@ -138,7 +138,10 @@ $("c-price").addEventListener("click", async () => {
     const p = await (await fetch("/api/price?market=" + encodeURIComponent(hit.market_id))).json();
     if (p.error || p.price == null) throw new Error(p.error || "No price available");
     $("c-entry").value = p.price;
-    $("c-price-note").textContent = `Last closed 15m price for ${hit.market_id}: ${p.price}. Prices move; use your real entry.`;
+    let note = `Last closed 15m price for ${hit.market_id}: ${p.price}.`;
+    if (p.source_label && !String(p.source_label).toLowerCase().startsWith("mfp")) note += ` Source: ${p.source_label}.`;
+    note += " Prices move; use your real entry.";
+    $("c-price-note").textContent = note;
     update();
   } catch (e) { $("c-price-note").textContent = e.message; }
   finally { btn.disabled = false; }
