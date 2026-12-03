@@ -1170,8 +1170,7 @@ h1,h2,h3,h4{font-weight:500}
 /* ---- navigation: hidden until signed in */
 body:not(.is-auth) .nav,body:not(.is-auth) .more-sheet{display:none!important}
 body:not(.is-auth){--bnav-h:0px;padding-bottom:0}
-/* Copy trading is a placeholder: no nav entry, the route still works */
-#tab-ct,.more-sheet [data-more="ct"],.am-links [data-go="ct"]{display:none!important}
+/* Copy trading stays in the signed-in nav (VOIDKAI, 3 Dec 2026). Phone bottom bar still tucks it into More. */
 /* ---- desktop sidebar for signed-in users */
 @media(min-width:981px){
   body.is-auth{padding-left:var(--side-w);--nav-h:0px}
@@ -1184,10 +1183,10 @@ body:not(.is-auth){--bnav-h:0px;padding-bottom:0}
   body.is-auth .nav svg{display:block;width:18px;height:18px}
   body.is-auth .nav button.on::after,body.is-auth .nav a.tab.on::after{left:0;right:auto;top:8px;bottom:8px;width:2px;height:auto;box-shadow:none}
   body.is-auth .nav [data-nav="bt"]{order:1} body.is-auth .nav [data-nav="rp"]{order:2} body.is-auth .nav [data-nav="jn"]{order:3}
-  body.is-auth .nav [data-nav="calc"]{order:4} body.is-auth .nav [data-nav="more"]{display:none}
+  body.is-auth .nav [data-nav="calc"]{order:4} body.is-auth .nav [data-nav="ct"]{order:5} body.is-auth .nav [data-nav="more"]{display:none}
   /* saved-work views are secondary: quieter, no icon, set apart */
-  body.is-auth .nav [data-nav="cmp"]{order:5;margin-top:16px;padding-top:0;position:relative}
-  body.is-auth .nav [data-nav="lib"]{order:6}
+  body.is-auth .nav [data-nav="cmp"]{order:6;margin-top:16px;padding-top:0;position:relative}
+  body.is-auth .nav [data-nav="lib"]{order:7}
   body.is-auth .nav [data-nav="cmp"],body.is-auth .nav [data-nav="lib"]{font-size:13px;color:var(--text-3)}
   body.is-auth .nav [data-nav="cmp"] svg,body.is-auth .nav [data-nav="lib"] svg{display:none}
   body.is-auth .nav [data-nav="cmp"]{border-top:1px solid var(--line);border-radius:0 0 var(--r-sm) var(--r-sm);height:48px;padding-top:8px}

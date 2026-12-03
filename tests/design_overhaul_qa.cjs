@@ -82,7 +82,7 @@ const visible = (page, sel) => page.isVisible(sel);
             const items = [...document.querySelectorAll("#nav a.tab,#nav button")].filter(e => e.offsetParent).map(e => e.textContent.trim());
             return { left: t.left, w: t.width, h: t.height, vh: innerHeight, items, copy: !!document.querySelector("#tab-ct") && getComputedStyle(document.getElementById("tab-ct")).display !== "none" }; });
           assert(g.left === 0 && g.w > 200 && Math.abs(g.h - g.vh) < 2, `sidebar geometry on ${route}: ${JSON.stringify(g)}`);
-          assert(!g.copy, "Copy trading not in nav");
+          assert(g.copy, "Copy trading is in the signed-in nav");
         } else await taps(p, `${route} signed in mobile nav`);
         if (["/", "/replay", "/journal", "/calculator"].includes(route)) await snap(p, `${route === "/" ? "app" : route.slice(1)}-${label}`);
       }
