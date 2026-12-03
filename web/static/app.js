@@ -670,7 +670,10 @@ function renderProvenance(d) {
     : `${c.source} vs newer data: ${c.median_abs_pct_diff.toFixed(3)}% median close diff` +
       (c.status === "basis-adjusted" ? `, adjusted x${c.ratio}` : c.status.startsWith("rejected") ? ", rejected (not used)" : "")).join("; ");
   const g = pv.gaps || {};
-  el.textContent = `Data: ${segs}. ${d.days} days tested, ${pv.days_covered} days loaded incl. warm-up (UTC dates). ` +
+  const nonMfp = pv.segments.filter(s => !s.source.startsWith("mfp:"));
+  const notMfp = nonMfp.length ? `Not all MFP data: ${nonMfp.map(s => `${s.label.replace(" (not MFP data)", "")} ${day(s.from_ms)} to ${day(s.to_ms)}`).join(", ")}. ` : "";
+  const short = d.days_requested && d.days < d.days_requested ? `Only ${d.days} of the ${d.days_requested} days asked for exist for this market. ` : "";
+  el.textContent = notMfp + short + `Data: ${segs}. ${d.days} days tested, ${pv.days_covered} days loaded incl. warm-up (UTC dates). ` +
     `Gaps: ${g.gaps ?? 0}${g.missing_bars ? ` (${g.missing_bars} missing bars)` : ""}${g.weekend_closures ? `, ${g.weekend_closures} weekend closures` : ""}. ` +
     `Overlap: ${chk || (pv.backfill_needed ? "no backup used" : "not needed, MFP covered the whole window")}.`;
   el.hidden = false;
@@ -697,7 +700,7 @@ function renderInsights(ins) {
 let tradeSort = { key: null, dir: 1 }, tradeRows = [], tradeMode = "similar";
 const EXIT_LBL = { tp: "Take profit", sl: "Stop loss", sl_gap_open: "Stop (gap, filled at open)", time_stop: "Time stop" };
 const STATUS_LBL = { tp: "TP", sl: "SL", time: "Time exit", unfilled: "Unfilled", open_at_end: "Open", pending_at_end: "Pending" };
-function srcLabel(s) { if (!s) return "-"; const k = s.split(":")[0]; return ({ mfp: "MFP", okx: "OKX", bybit: "Bybit", yahoo: "Yahoo", dukascopy: "Dukascopy", hyperliquid: "Hyperliquid" })[k] || k; }
+function srcLabel(s) { if (!s) return "-"; const k = s.split(":")[0]; return ({ mfp: "MFP", binance: "Binance (not MFP)", okx: "OKX (not MFP)", bybit: "Bybit (not MFP)", yahoo: "Yahoo (not MFP)", dukascopy: "Dukascopy (not MFP)", hyperliquid: "Hyperliquid" })[k] || k; }
 function durTxt(h) { if (h == null) return "-"; if (h < 1) return Math.round(h * 60) + "m"; if (h < 48) return h.toFixed(1) + "h"; return (h / 24).toFixed(1) + "d"; }
 const TRADE_COLS = [
   { k: "i", t: "#", v: r => r.i },

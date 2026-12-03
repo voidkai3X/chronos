@@ -222,9 +222,9 @@
       </div>
       <div class="grid2">
         <div>
-          <label class="lbl" for="days">Test window: <b id="days-v">90</b> days</label>
-          <input id="days" type="range" min="30" max="90" step="1" value="90">
-          <p class="help">How far back to test.</p>
+          <label class="lbl" for="days">Test window: <b id="days-v">180</b> days</label>
+          <input id="days" type="range" min="30" max="180" step="1" value="180">
+          <p class="help">How far back to test (up to 180 days). If a market has less history, the test runs on what exists and the result says how many days it really covered.</p>
         </div>
         <div>
           <label class="lbl" for="expiry">Order expiry <span class="muted" id="exp-note"></span></label>
@@ -662,7 +662,7 @@
       <label><span>Reward to risk (R:R)</span><input id="le-rr" type="number" step="any" min="0.2" value="2" inputmode="decimal"></label>
       <label><span>Order expiry</span><span class="sel"><select id="le-expiry"><option>24h</option><option>48h</option><option selected>72h</option><option>5d</option><option>7d</option></select></span></label>
       <label><span>Time stop</span><span class="sel"><select id="le-maxhold"><option value="24h">24h</option><option value="3d">3d</option><option value="7d" selected>7d</option><option value="14d">14d</option><option value="none">None</option></select></span></label>
-      <label><span>Test window (days)</span><input id="le-days" type="number" min="30" max="90" step="1" value="90" inputmode="numeric"></label>
+      <label><span>Test window (days)</span><input id="le-days" type="number" min="30" max="180" step="1" value="180" inputmode="numeric"></label>
       <label><span>Slippage per fill</span><input id="le-slip" type="number" min="0" step="0.1" value="1" inputmode="decimal"></label>
       <label><span>Slippage unit</span><span class="sel"><select id="le-slip-unit"><option value="bps">bps (0.01%)</option><option value="ticks">ticks</option></select></span></label>
       <label class="chk le-wide"><input id="le-trend" type="checkbox"><span class="box" aria-hidden="true"></span><span>4h trend filter</span></label>

@@ -78,7 +78,7 @@ def argv_for(spec, st, tf, end_ms):
     t = TYPES[st["type"]]
     iv = T.exec_interval_for(tf)
     av = [spec["market"], spec["side"], f"--entry={spec['entry']!r}", f"--tp={spec['tp']!r}", f"--sl={spec['sl']!r}",
-          "--days", str(int(spec.get("days") or 90)), "--interval", iv, "--end-ms", str(end_ms),
+          "--days", str(int(spec.get("days") or 180)), "--interval", iv, "--end-ms", str(end_ms),
           "--mode", t["mode"], "--max-hold", str(spec.get("max_hold") or "7d")]
     if spec.get("slippage_unit") == "ticks" and spec.get("slippage"):
         av.append(f"--slippage-ticks={float(spec['slippage'])!r}")

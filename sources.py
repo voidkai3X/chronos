@@ -3,7 +3,7 @@
 
 Bars everywhere are tuples (openTime_ms_utc, open, high, low, close). openTime is a multiple of the interval.
 
-Precedence (user rules): MFP public feed > OKX perp > Bybit perp > (FX / indices / commodities with no perp only)
+Precedence (user rules): MFP public feed > Binance USDT-M perp > Bybit perp (only if Binance has none) > OKX perp (only if neither has it) > (FX / indices / commodities with no perp only)
 Yahoo chart API > Dukascopy public datafeed. Never spot. Backups only BACKFILL bars older than the earliest bar of
 the higher-precedence data; they never replace or fill holes inside MFP data. No bars are invented: holes stay holes
 and are reported.
@@ -29,8 +29,8 @@ OVERLAP_CHECK_MS = 7 * DAY
 THRESHOLD = {"crypto": 0.0015, "tradfi": 0.0015, "forex": 0.0005}
 MAX_BASIS = 0.05
 MIN_OVERLAP_BARS = 20
-SOURCE_LABEL = {"mfp": "MFP feed", "okx": "OKX perp", "bybit": "Bybit perp", "hyperliquid": "Hyperliquid perp",
-                "yahoo": "Yahoo Finance (not a perp)", "dukascopy": "Dukascopy CFD feed (not a perp)"}
+SOURCE_LABEL = {"mfp": "MFP feed", "binance": "Binance perp (not MFP data)", "okx": "OKX perp (not MFP data)", "bybit": "Bybit perp (not MFP data)", "hyperliquid": "Hyperliquid perp (not MFP data)",
+                "yahoo": "Yahoo Finance (not a perp, not MFP data)", "dukascopy": "Dukascopy CFD feed (not a perp, not MFP data)"}
 BUSY_MSG = "Price data source is busy, try again in a minute"
 MFP_CONNECT_TRIES = 5
 MFP_MAX_INFLIGHT = 2  # was 4; softer on shared egress IPs (e.g. Render)
@@ -233,6 +233,26 @@ async def _mfp_chunks(provider, coin, interval, windows, connect_factory=None):
 OKX_BAR = {"5m": "5m", "15m": "15m", "30m": "30m", "1h": "1H"}
 
 
+def fetch_binance(symbol, interval, start, end):
+    """Binance USDT-M futures klines (fapi, never spot), 1500 bars per page, ascending."""
+    step, now, out, s = STEP[interval], int(time.time() * 1000), {}, start
+    while s < end:
+        d = http(f"https://fapi.binance.com/fapi/v1/klines?symbol={symbol}&interval={interval}"
+                 f"&startTime={s}&endTime={end - 1}&limit=1500")
+        if not d:
+            break
+        for r in d:
+            t = int(r[0])
+            if start <= t < end and _closed(t, step, now):
+                out[t] = (t, float(r[1]), float(r[2]), float(r[3]), float(r[4]))
+        nxt = int(d[-1][0]) + step
+        if nxt <= s or len(d) < 2:
+            break
+        s = nxt
+        time.sleep(0.15)
+    return out
+
+
 def fetch_okx(symbol, interval, start, end):
     """OKX /market/history-candles, 100 bars per page, paging backwards with `after` (= older than ts)."""
     step, now, out, after = STEP[interval], int(time.time() * 1000), {}, end
@@ -390,7 +410,7 @@ def aggregate(mins, step, start, end, now):
     return out
 
 
-FETCHERS = {"mfp": fetch_mfp, "okx": fetch_okx, "bybit": fetch_bybit, "hyperliquid": fetch_hyperliquid,
+FETCHERS = {"mfp": fetch_mfp, "binance": fetch_binance, "okx": fetch_okx, "bybit": fetch_bybit, "hyperliquid": fetch_hyperliquid,
             "yahoo": fetch_yahoo, "dukascopy": fetch_dukascopy}
 
 
@@ -553,6 +573,9 @@ OVERRIDES = {
     "binance|COPPERUSDT": [("okx", "XCU-USDT-SWAP")],
     "binance|NATGASUSDT": [("yahoo", "NG=F")],
 }
+# Hyperliquid xyz: markets that have a Binance USDT-M TradFi perp (checked live 3 Dec 2026)
+BINANCE_PERP = {"hyperliquid|xyz:AAPL": "AAPLUSDT", "hyperliquid|xyz:AMZN": "AMZNUSDT",
+                "hyperliquid|xyz:MSFT": "MSFTUSDT", "hyperliquid|xyz:BRENTOIL": "BZUSDT"}
 BYBIT_FX = {"EURUSD": "EURUSDUSDT", "GBPUSD": "GBPUSDUSDT", "USDJPY": "USDJPYUSDT"}  # listed 2026-09-08
 
 
@@ -564,7 +587,11 @@ def _listing(kind):
     except OSError:
         pass
     try:
-        if kind == "okx":
+        if kind == "binance":  # USDT-M perpetuals incl. TradFi perps (stocks, metals, oil); never spot
+            ids = [x["symbol"] for x in http("https://fapi.binance.com/fapi/v1/exchangeInfo")["symbols"]
+                   if x.get("contractType") in ("PERPETUAL", "TRADIFI_PERPETUAL") and x.get("status") == "TRADING"
+                   and x.get("quoteAsset") == "USDT"]
+        elif kind == "okx":
             ids = [x["instId"] for x in http("https://www.okx.com/api/v5/public/instruments?instType=SWAP")["data"]]
         else:
             ids = [x["symbol"] for x in http("https://api.bybit.com/v5/market/instruments-info?category=linear&limit=1000")
@@ -578,11 +605,16 @@ def _listing(kind):
     return set(ids)
 
 
-def backups_for(m, okx=None, bybit=None):
+def backups_for(m, okx=None, bybit=None, binance=None):
     """Ordered backup list [(source, symbol, multiplier)] for an MFP market dict."""
     mid, coin = m["market_id"], m["coin"]
+    binance = _listing("binance") if binance is None else binance
     if mid in OVERRIDES:
-        return [(s, sym, 1.0) for s, sym in OVERRIDES[mid]]
+        lst = list(OVERRIDES[mid])
+        bz = BINANCE_PERP.get(mid)
+        if bz and bz in binance:  # Binance perp first; Bybit/OKX only if Binance has none
+            return [("binance", bz, 1.0)] + [(s, sym, 1.0) for s, sym in lst if s in ("yahoo", "dukascopy")]
+        return [(s, sym, 1.0) for s, sym in lst]
     if m["provider"] == "veranta" and coin in FX:
         out = [("bybit", BYBIT_FX[coin], 1.0)] if coin in BYBIT_FX else []
         return out + [("yahoo", f"{coin}=X", 1.0), ("dukascopy", coin, 1.0)]
@@ -593,6 +625,8 @@ def backups_for(m, okx=None, bybit=None):
         if base.startswith("1000"):
             base, mult = base[4:], 1000.0
         out = []
+        if coin in binance:  # same symbol and price scale as MFP's Binance market: Binance perp only
+            return [("binance", coin, 1.0)]
         if f"{base}-USDT-SWAP" in okx:
             out.append(("okx", f"{base}-USDT-SWAP", mult))
         if coin in bybit:
@@ -814,16 +848,16 @@ def _markets():
     return tester, tester.load_markets()
 
 
-def coverage(days=90, warm_days=14, interval="15m"):
+def coverage(days=180, warm_days=14, interval="15m"):
     tester, ms = _markets()
     now = int(time.time() * 1000)
     step = STEP[interval]
     end = now - now % step
     start = end - (days + warm_days) * DAY
-    okx, bybit = _listing("okx"), _listing("bybit")
+    okx, bybit, binance = _listing("okx"), _listing("bybit"), _listing("binance")
     rows = []
     for m in ms:
-        bl = backups_for(m, okx, bybit)
+        bl = backups_for(m, okx, bybit, binance)
         row = dict(market_id=m["market_id"], asset_class=tester.asset_class(m),
                    backups=[dict(source=s, symbol=sym, **({"multiplier": k} if k != 1.0 else {})) for s, sym, k in bl])
         try:
@@ -858,7 +892,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["coverage", "show", "qa"])
     ap.add_argument("market", nargs="?")
-    ap.add_argument("--days", type=int, default=90)
+    ap.add_argument("--days", type=int, default=180)
     ap.add_argument("--interval", default="15m")
     a = ap.parse_args()
     if a.cmd == "coverage":

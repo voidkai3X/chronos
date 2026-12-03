@@ -25,6 +25,7 @@ STEP = {"5m": 300_000, "15m": 900_000, "30m": 1_800_000, "1h": 3_600_000, "4h": 
 SETUP_TFS = ("5m", "15m", "30m", "1h", "4h", "1d")  # setup / fingerprint / zone timeframes (1d is resampled, never fetched)
 HTF_CHOICES = ("1h", "4h", "1d")
 H4 = STEP["4h"]
+DEFAULT_DAYS = 180  # default test window; MIN 30 and MAX 180 are enforced in web/app.py
 CHUNK = 900  # MFP history skips bars past ~1000-1500 per request, so 900-bar chunks
 
 # MFP standard commissions and daily swap (docs.myfundedperpetuals.com/guides/commissions-and-fees.md)
@@ -1510,7 +1511,7 @@ def build_parser():
                     help="every-close (default): the setup shape at every 4h close when flat. "
                          "similar: fingerprint the last N candles at the setup moment and replay on the closest past windows. "
                          "pattern: only at fresh supply/demand zones found by rule on --zone-tf candles")
-    ap.add_argument("--days", type=int, default=90, help="test window in days (default 90; +14d warm-up is loaded before it)")
+    ap.add_argument("--days", type=int, default=DEFAULT_DAYS, help="test window in days (default 180; +14d warm-up is loaded before it)")
     ap.add_argument("--no-backups", action="store_true", help="MFP feed only, no backfill from OKX/Bybit/Yahoo/Dukascopy")
     ap.add_argument("--interval", default="15m", choices=["5m", "15m", "30m", "1h"])
     ap.add_argument("--expiry", default=None, help="cancel unfilled order after (default 72h every-close; pattern: max time a limit rests on one zone, default 30d)")
@@ -1657,7 +1658,7 @@ def run_tf_sweep(a, out):
             rows.append(tf_row(tf, iv, err=ex))
     return dict(rows=rows, note="Same market, window end, levels, fees, slippage, expiry, time stop and filters on every "
                                 "row; only the setup timeframe changes. 5m setups run on 5m candles, the rest on 15m. "
-                                "Daily setups give few candles in a 90-day window, so expect few trades there.")
+                                "Daily setups give few candles in a 180-day window, so expect few trades there.")
 
 
 def run_cli(a):

@@ -21,6 +21,7 @@ import practice  # noqa: E402  (Blind Replay sessions)
 import journal  # noqa: E402  (trading journal)
 import admin  # noqa: E402  (founder dashboard, gated by ADMIN_EMAILS)
 
+DEFAULT_DAYS, MIN_DAYS, MAX_DAYS = tester.DEFAULT_DAYS, 30, 180
 RUN_TIMEOUT = int(os.environ.get("TESTER_TIMEOUT", "240"))  # first run of a market may backfill from OKX/Yahoo  # seconds per backtest
 MAX_PARALLEL = int(os.environ.get("TESTER_MAX_PARALLEL", "2"))
 RATE_HEAVY_PER_MIN = int(os.environ.get("RATE_HEAVY_PER_MIN", "6"))
@@ -251,9 +252,9 @@ def parse_test_body(d, require_compare=False):
         raise ValueError("for a long, SL must be below entry and TP above entry (sl < entry < tp)")
     if side == "short" and not (tp < entry < sl):
         raise ValueError("for a short, TP must be below entry and SL above entry (tp < entry < sl)")
-    days = int(d.get("days") or 90)
-    if not 30 <= days <= 90:
-        raise ValueError("days must be between 30 and 90")
+    days = int(d.get("days") or DEFAULT_DAYS)
+    if not MIN_DAYS <= days <= MAX_DAYS:
+        raise ValueError(f"days must be between {MIN_DAYS} and {MAX_DAYS}")
     expiry = str(d.get("expiry") or "72h").strip().lower()
     try:
         exp_ms = tester.parse_dur(expiry)
