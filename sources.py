@@ -357,7 +357,9 @@ def _duka_scale(symbol):
     return 1e3
 
 
-DUKA_BUDGET_S = float(os.environ.get("CHRONOS_DUKA_BUDGET_S", "90"))
+DUKA_BUDGET_S = float(os.environ.get("CHRONOS_DUKA_BUDGET_S", "25"))
+DUKA_TRIES = int(os.environ.get("CHRONOS_DUKA_TRIES", "2"))
+DUKA_TIMEOUT_S = float(os.environ.get("CHRONOS_DUKA_TIMEOUT_S", "8"))
 
 
 def _duka_day(symbol, day_ms):
@@ -371,7 +373,7 @@ def _duka_day(symbol, day_ms):
     g = time.gmtime(day_ms / 1000)
     url = (f"https://datafeed.dukascopy.com/datafeed/{symbol}/{g.tm_year}/{g.tm_mon - 1:02d}/{g.tm_mday:02d}/"
            "BID_candles_min_1.bi5")
-    raw = http(url, raw=True, tries=3, timeout=20)
+    raw = http(url, raw=True, tries=DUKA_TRIES, timeout=DUKA_TIMEOUT_S)
     rows = []
     if raw:
         b = lzma.decompress(raw)
