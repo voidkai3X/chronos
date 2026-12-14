@@ -4,7 +4,7 @@
 const $ = id => document.getElementById(id);
 const P = window.CHRONOS_PAGE, LWC = window.LightweightCharts;
 const WAT = 3600;
-const COL = { text: "#78857d", grid: "rgba(170,255,170,.045)", line: "rgba(170,255,170,.12)", accent: "#6dff3c", pos: "#4ade80", neg: "#e0646e", warn: "#d6b25f" };
+const COL = { text: "#7e7e7e", grid: "rgba(255,255,255,.045)", line: "rgba(255,255,255,.12)", accent: "#ffffff", pos: "#4ade80", neg: "#e0646e", warn: "#d6b25f" };
 const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let mode = "practice", tf = "1h", side = "long", kind = "market";
 let S = null, chart = null, series = null, lines = [], markers = null, playing = null, busy = false, strategies = [];
@@ -81,7 +81,7 @@ function makeChart() {
     layout: { background: { type: "solid", color: "transparent" }, textColor: COL.text, fontSize: 11, fontFamily: "'Geist Mono', ui-monospace, Menlo, monospace", attributionLogo: true },
     grid: { vertLines: { color: COL.grid }, horzLines: { color: COL.grid } },
     rightPriceScale: { borderColor: COL.line }, timeScale: { borderColor: COL.line, timeVisible: true, secondsVisible: false, rightOffset: 6 },
-    crosshair: { mode: 0, vertLine: { color: "rgba(234,240,235,.25)", labelBackgroundColor: "#10241a" }, horzLine: { color: "rgba(234,240,235,.25)", labelBackgroundColor: "#10241a" } },
+    crosshair: { mode: 0, vertLine: { color: "rgba(236,236,236,.25)", labelBackgroundColor: "#1a1a1a" }, horzLine: { color: "rgba(236,236,236,.25)", labelBackgroundColor: "#1a1a1a" } },
     handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
     handleScale: { mouseWheel: true, pinch: true },
   });
@@ -105,16 +105,16 @@ function draw() {
   const act = S.trades.find(t => t.status === "pending" || t.status === "open");
   if (act) {
     const add = (price, color, title, style) => lines.push(series.createPriceLine({ price, color, lineWidth: 1, lineStyle: style, axisLabelVisible: true, title }));
-    add(act.fill_price || act.entry, "#a9b4ac", act.status === "open" ? "entry" : (act.kind === "limit" ? "limit" : "entry (next open)"), act.status === "open" ? 0 : 2);
+    add(act.fill_price || act.entry, "#aeaeae", act.status === "open" ? "entry" : (act.kind === "limit" ? "limit" : "entry (next open)"), act.status === "open" ? 0 : 2);
     add(act.sl, COL.neg, "SL", 2); add(act.tp, COL.pos, "TP", 2);
   }
   if (markers) {
     const byIdx = i => S.candles[i] ? toSec(S.candles[i][0]) : null;
     const ms = [];
     S.trades.forEach(t => {
-      if (t.fill_idx != null && byIdx(t.fill_idx)) ms.push({ time: byIdx(t.fill_idx), position: t.side === "long" ? "belowBar" : "aboveBar", shape: t.side === "long" ? "arrowUp" : "arrowDown", color: "#a9b4ac", text: "in" });
+      if (t.fill_idx != null && byIdx(t.fill_idx)) ms.push({ time: byIdx(t.fill_idx), position: t.side === "long" ? "belowBar" : "aboveBar", shape: t.side === "long" ? "arrowUp" : "arrowDown", color: "#aeaeae", text: "in" });
       if (t.status === "closed" && t.exit_idx != null && byIdx(t.exit_idx)) ms.push({ time: byIdx(t.exit_idx), position: t.side === "long" ? "aboveBar" : "belowBar", shape: "circle", color: t.r_net > 0 ? COL.pos : COL.neg, text: sgnR(t.r_net) });
-      if (t.status === "skipped" && byIdx(t.placed_idx)) ms.push({ time: byIdx(t.placed_idx), position: "aboveBar", shape: "square", color: "rgba(169,180,172,.45)", text: "" });
+      if (t.status === "skipped" && byIdx(t.placed_idx)) ms.push({ time: byIdx(t.placed_idx), position: "aboveBar", shape: "square", color: "rgba(174,174,174,.45)", text: "" });
     });
     ms.sort((a, b) => a.time - b.time);
     markers.setMarkers(ms);

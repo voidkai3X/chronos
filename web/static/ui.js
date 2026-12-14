@@ -7,8 +7,8 @@ const LWC = window.LightweightCharts;
 const WAT = 3600; // chart times are shown in WAT (UTC+1): shift UTC seconds by one hour
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const COL = {
-  text: "#78857d", grid: "rgba(170,255,170,.045)", line: "rgba(170,255,170,.12)",
-  accent: "#6dff3c", pos: "#4ade80", neg: "#e0646e", warn: "#d6b25f", soft: "#a9b4ac", bg: "#050c08",
+  text: "#7e7e7e", grid: "rgba(255,255,255,.045)", line: "rgba(255,255,255,.12)",
+  accent: "#ffffff", pos: "#4ade80", neg: "#e0646e", warn: "#d6b25f", soft: "#aeaeae", bg: "#080808",
 };
 const coarse = () => window.matchMedia("(pointer: coarse)").matches;
 
@@ -18,12 +18,12 @@ function baseOpts(extra) {
     autoSize: true,
     layout: { background: { type: "solid", color: "transparent" }, textColor: COL.text, fontSize: 11,
       fontFamily: "'Geist Mono', ui-monospace, Menlo, monospace", attributionLogo: true,
-      panes: { separatorColor: COL.line, separatorHoverColor: "rgba(109,255,60,.15)", enableResize: false } },
+      panes: { separatorColor: COL.line, separatorHoverColor: "rgba(255,255,255,.15)", enableResize: false } },
     grid: { vertLines: { color: COL.grid }, horzLines: { color: COL.grid } },
     rightPriceScale: { borderColor: COL.line },
     timeScale: { borderColor: COL.line, timeVisible: true, secondsVisible: false, rightOffset: 4, fixLeftEdge: false },
-    crosshair: { mode: 0, vertLine: { color: "rgba(234,240,235,.25)", labelBackgroundColor: "#10241a" },
-      horzLine: { color: "rgba(234,240,235,.25)", labelBackgroundColor: "#10241a" } },
+    crosshair: { mode: 0, vertLine: { color: "rgba(236,236,236,.25)", labelBackgroundColor: "#1a1a1a" },
+      horzLine: { color: "rgba(236,236,236,.25)", labelBackgroundColor: "#1a1a1a" } },
     handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
     handleScale: { mouseWheel: true, pinch: true, axisPressedMouseMove: { time: true, price: false } },
     kineticScroll: { touch: true, mouse: false },
@@ -70,12 +70,12 @@ function equity(el, o) {
   const gross = net.map((p, i) => ({ time: p.time, value: raw[i].g }));
   let peak = 0; const dd = net.map(p => { peak = Math.max(peak, p.value); return { time: p.time, value: +(p.value - peak).toFixed(4) }; });
   const fmt = { type: "custom", formatter: v => (v > 0 ? "+" : "") + v.toFixed(2) + "R", minMove: 0.01 };
-  const gS = chart.addSeries(LWC.LineSeries, { color: "rgba(169,180,172,.55)", lineWidth: 1, lineStyle: 2, priceLineVisible: false,
+  const gS = chart.addSeries(LWC.LineSeries, { color: "rgba(174,174,174,.55)", lineWidth: 1, lineStyle: 2, priceLineVisible: false,
     lastValueVisible: false, crosshairMarkerVisible: false, priceFormat: fmt, title: "" });
-  const nS = chart.addSeries(LWC.AreaSeries, { lineColor: COL.accent, lineWidth: 2, topColor: "rgba(109,255,60,.16)", bottomColor: "rgba(109,255,60,0)",
+  const nS = chart.addSeries(LWC.AreaSeries, { lineColor: COL.accent, lineWidth: 2, topColor: "rgba(255,255,255,.16)", bottomColor: "rgba(255,255,255,0)",
     priceLineVisible: false, priceFormat: fmt, crosshairMarkerBackgroundColor: COL.accent, crosshairMarkerBorderColor: COL.bg });
   gS.setData(gross); nS.setData(net);
-  nS.createPriceLine({ price: 0, color: "rgba(170,255,170,.22)", lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: "" });
+  nS.createPriceLine({ price: 0, color: "rgba(255,255,255,.22)", lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: "" });
   if (eqs.length <= 200 && LWC.createSeriesMarkers) {
     LWC.createSeriesMarkers(nS, net.slice(1).map((p, i) => ({ time: p.time, position: "inBar", shape: "circle", size: 0.4,
       color: eqs[i].s === "tp" ? COL.pos : eqs[i].s === "sl" ? COL.neg : COL.warn })));
@@ -119,7 +119,7 @@ function replay(el, RP) {
   const first = RPC.shown < 0; RPC.shown = k;
   const { signal, fill, exit } = RP.idx, long = RP.o.setup.side !== "short", m = [];
   if (signal >= 0 && k >= signal) m.push({ time: RPC.data[signal].time, position: "aboveBar", shape: "arrowDown", color: COL.soft, text: "Signal", size: 0.8 });
-  if (fill >= 0 && k >= fill) m.push({ time: RPC.data[fill].time, position: long ? "belowBar" : "aboveBar", shape: long ? "arrowUp" : "arrowDown", color: "#eaf0eb", text: "Fill", size: 0.9 });
+  if (fill >= 0 && k >= fill) m.push({ time: RPC.data[fill].time, position: long ? "belowBar" : "aboveBar", shape: long ? "arrowUp" : "arrowDown", color: "#ececec", text: "Fill", size: 0.9 });
   if (exit >= 0 && k >= exit) m.push({ time: RPC.data[exit].time, position: "inBar", shape: "circle",
     color: t.status === "tp" ? COL.pos : t.status === "sl" ? COL.neg : COL.warn, text: t.status === "tp" ? "TP" : t.status === "sl" ? "SL" : "Exit", size: 1 });
   m.sort((a, b) => a.time - b.time);

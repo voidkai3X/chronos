@@ -803,26 +803,26 @@ function drawChart(o) {
   const eqs = (o.stats && o.stats.equity) || [];
   const pts = [{ x: 0, n: 0, g: 0 }].concat(eqs.map((e, i) => ({ x: i + 1, n: e.n, g: e.g, s: e.s, t: e.t })));
   const L = 50, R = 14, T = 12, B = 28, w = W - L - R, h = H - T - B;
-  c.font = "11px 'Geist Mono',ui-monospace,Menlo,monospace"; c.fillStyle = "#78857d";
+  c.font = "11px 'Geist Mono',ui-monospace,Menlo,monospace"; c.fillStyle = "#7e7e7e";
   if (eqs.length === 0) { c.fillText("No closed trades to chart.", L, H / 2); return; }
   let lo = Math.min(0, ...pts.map(p => Math.min(p.n, p.g))), hi = Math.max(0, ...pts.map(p => Math.max(p.n, p.g)));
   if (hi - lo < 1) { hi += .5; lo -= .5; }
   const padY = (hi - lo) * .08; lo -= padY; hi += padY;
   const X = x => L + (x / Math.max(1, pts.length - 1)) * w, Y = y => T + (hi - y) / (hi - lo) * h;
   const stepR = niceStep((hi - lo) / 5);
-  c.strokeStyle = "rgba(170,255,170,.06)"; c.lineWidth = 1;
+  c.strokeStyle = "rgba(255,255,255,.06)"; c.lineWidth = 1;
   for (let v = Math.ceil(lo / stepR) * stepR; v <= hi; v += stepR) {
     c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(W - R, Y(v)); c.stroke();
     c.fillText((v > 0 ? "+" : "") + v.toFixed(stepR < 1 ? 1 : 0) + "R", 4, Y(v) + 4);
   }
-  c.strokeStyle = "rgba(170,255,170,.2)"; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(L, Y(0)); c.lineTo(W - R, Y(0)); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = "rgba(255,255,255,.2)"; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(L, Y(0)); c.lineTo(W - R, Y(0)); c.stroke(); c.setLineDash([]);
   // theoretical (gross): thin dashed, muted
   c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(X(p.x), Y(p.g)) : c.moveTo(X(p.x), Y(p.g)));
-  c.strokeStyle = "rgba(169,180,172,.55)"; c.lineWidth = 1.4; c.setLineDash([5, 4]); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = "rgba(174,174,174,.55)"; c.lineWidth = 1.4; c.setLineDash([5, 4]); c.stroke(); c.setLineDash([]);
   // after costs (net): filled area + solid line
-  const col = "#6dff3c";
+  const col = "#ffffff";
   const top = Math.min(...pts.map(p => Y(p.n))), grd = c.createLinearGradient(0, top, 0, Y(0));
-  grd.addColorStop(0, "rgba(109,255,60,.14)"); grd.addColorStop(1, "rgba(109,255,60,0)");
+  grd.addColorStop(0, "rgba(255,255,255,.14)"); grd.addColorStop(1, "rgba(255,255,255,0)");
   c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(X(p.x), Y(p.n)) : c.moveTo(X(p.x), Y(p.n)));
   c.lineTo(X(pts.length - 1), Y(0)); c.lineTo(X(0), Y(0)); c.closePath();
   c.save(); c.clip(); c.fillStyle = grd; c.fillRect(L, T, w, Math.max(0, Y(0) - T)); c.restore();
@@ -830,7 +830,7 @@ function drawChart(o) {
   c.strokeStyle = col; c.lineWidth = 2.2; c.lineJoin = "round"; c.stroke();
   if (pts.length <= 160) pts.slice(1).forEach(p => { c.beginPath(); c.arc(X(p.x), Y(p.n), 2.6, 0, 7);
     c.fillStyle = p.s === "tp" ? "#4ade80" : p.s === "sl" ? "#e0646e" : "#d6b25f"; c.fill(); });
-  c.fillStyle = "#78857d";
+  c.fillStyle = "#7e7e7e";
   c.fillText("trade 1", L, H - 8);
   const endLbl = `trade ${eqs.length} · ${wat(eqs[eqs.length - 1].t)} WAT`;
   c.fillText(endLbl, W - R - c.measureText(endLbl).width, H - 8);
@@ -839,7 +839,7 @@ function drawHist(o) {
   const cv = $("hist"); if (!cv) return;
   const H = 220, [c, W] = sizeCanvas(cv, H);
   const bins = (o.stats && o.stats.r_hist && o.stats.r_hist.net) || [];
-  c.font = "11px 'Geist Mono',ui-monospace,Menlo,monospace"; c.fillStyle = "#78857d";
+  c.font = "11px 'Geist Mono',ui-monospace,Menlo,monospace"; c.fillStyle = "#7e7e7e";
   const tot = bins.reduce((a, b) => a + b.count, 0);
   if (!tot) { c.fillText("No closed trades.", 10, H / 2); return; }
   const L = 8, R = 8, T = 18, B = 34, w = W - L - R, h = H - T - B, n = bins.length, bw = w / n;
@@ -849,9 +849,9 @@ function drawHist(o) {
     const neg = b.hi != null ? b.hi <= 0 : false;
     c.fillStyle = neg ? "rgba(224,100,110,.7)" : "rgba(74,222,128,.75)";
     c.fillRect(x, y, Math.max(2, bw - 6), bh);
-    c.fillStyle = "#a9b4ac"; if (b.count) c.fillText(String(b.count), x + Math.max(0, (bw - 6) / 2 - 4), y - 4);
+    c.fillStyle = "#aeaeae"; if (b.count) c.fillText(String(b.count), x + Math.max(0, (bw - 6) / 2 - 4), y - 4);
   });
-  c.fillStyle = "#78857d";
+  c.fillStyle = "#7e7e7e";
   bins.forEach((b, i) => {
     const lbl = b.lo == null ? `≤${b.hi}` : b.hi == null ? `>${b.lo}` : `${b.hi}`;
     const x = L + i * bw + bw / 2 - c.measureText(lbl).width / 2;
