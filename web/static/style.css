@@ -1388,3 +1388,19 @@ input[type=text],input[type=number],input[type=email],input[type=password],input
 .lab-flag.good{color:var(--pos);border-color:rgba(var(--pos-rgb),.35)}
 tr.lab-dim td{color:var(--text-3)}
 @media(max-width:980px){ .lab-kpis{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* ---------- logo motion (CSS only; static when the visitor prefers reduced motion) */
+@media (prefers-reduced-motion: no-preference){
+  /* header mark: one quick left-to-right reveal on load (clip-path leaves room for the glow) */
+  .brand > .clm.mark{animation:clm-reveal .9s cubic-bezier(.2,.7,.2,1) 1 both}
+  /* hover / keyboard focus on the brand link: a short "rewind" flip. The reveal stays in the list so it never replays */
+  .brand:hover > .clm.mark,.brand:focus-visible > .clm.mark{animation:clm-reveal .9s cubic-bezier(.2,.7,.2,1) 1 both,clm-rewind .6s cubic-bezier(.4,0,.2,1) 1}
+  /* candlestick: slow, subtle pulse (header + empty state only, starts after the reveal) */
+  .brand > .clm.mark .clm-candle,.empty-mark .clm-candle{animation:clm-candle 3s ease-in-out .9s infinite}
+  /* empty-state mark: gentle breathing glow */
+  .empty-mark{animation:clm-breathe 5s ease-in-out infinite}
+}
+@keyframes clm-reveal{from{clip-path:inset(-40% 100% -40% -40%);opacity:.15}to{clip-path:inset(-40% -40% -40% -40%);opacity:1}}
+@keyframes clm-rewind{0%{transform:perspective(220px) rotateY(0)}100%{transform:perspective(220px) rotateY(360deg)}}
+@keyframes clm-candle{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes clm-breathe{0%,100%{filter:drop-shadow(0 0 10px rgba(74,203,54,.22))}50%{filter:drop-shadow(0 0 22px rgba(74,203,54,.5))}}
