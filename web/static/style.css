@@ -49,10 +49,10 @@ b,strong{font-weight:500}
 .topbar,.hero,.wrap,.ct-wrap,.foot,.auth-wrap{position:relative;z-index:1}
 
 /* ---------- Chronos mark (rewind loop + candle; one inline SVG everywhere, colour = accent) */
-.clm{display:block;overflow:visible;color:var(--accent);fill:currentColor;stroke:none}
+.clm{display:block;overflow:visible;color:#4acb36;fill:currentColor;stroke:none}
 /* small sizes: a thin outline thickens the mark slightly so the arrowheads and candle stay readable */
 .mark.clm,.foot-mark.clm{stroke:currentColor;stroke-width:12;stroke-linejoin:round}
-.mark{width:38px;height:29px;filter:drop-shadow(0 0 6px rgba(var(--accent-rgb),.35))}
+.mark{width:38px;height:29px;filter:drop-shadow(0 0 6px rgba(74,203,54,.35))}
 .wordmark{font:600 17px/1 var(--brand);letter-spacing:.22em;color:#f2fff0}
 .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;flex:none;min-height:44px}
 
@@ -297,7 +297,7 @@ input.unsure,select.unsure{border-color:rgba(var(--warn-rgb),.7)!important;box-s
 
 /* ---------- empty state + loader */
 .empty{text-align:center;padding:56px 28px 44px;border:1px solid var(--line);border-radius:var(--r-lg);background:radial-gradient(520px 260px at 50% 0%,rgba(var(--accent-rgb),.05),transparent 70%),rgba(9,21,14,.55)}
-.empty-mark{width:132px;height:101px;margin:0 auto;filter:drop-shadow(0 0 14px rgba(var(--accent-rgb),.35))}
+.empty-mark{width:132px;height:101px;margin:0 auto;filter:drop-shadow(0 0 14px rgba(74,203,54,.35))}
 .empty h3{margin:18px 0 6px;font:500 22px var(--sans);letter-spacing:-.02em}
 .empty p{margin:0 auto;color:var(--text-2);max-width:500px}
 .empty-steps{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;list-style:none;padding:0;margin:22px 0 0;counter-reset:st}
@@ -1126,7 +1126,7 @@ body{background:linear-gradient(180deg,#081209 0%,#060d09 45%,#050c08 100%) fixe
 .wordmark{font:600 18px/1 var(--sans);letter-spacing:-.01em;color:#f2fff0}
 .foot-brand{font:600 14px var(--sans);letter-spacing:-.005em}
 .auth-brand .wordmark{font-size:24px}
-.mark{filter:drop-shadow(0 0 5px rgba(var(--accent-rgb),.28))}
+.mark{filter:drop-shadow(0 0 5px rgba(74,203,54,.28))}
 /* lighter type */
 h1,h2,h3,h4{font-weight:500}
 .hero h1,.page-head h1{font-weight:500;letter-spacing:-.025em}
