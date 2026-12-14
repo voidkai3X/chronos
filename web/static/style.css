@@ -49,8 +49,10 @@ b,strong{font-weight:500}
 .topbar,.hero,.wrap,.ct-wrap,.foot,.auth-wrap{position:relative;z-index:1}
 
 /* ---------- Chronos mark (rewind loop + candle; one inline SVG everywhere, colour = accent) */
-.clm{display:block;overflow:visible;color:var(--accent)}
-.mark{width:40px;height:28px;filter:drop-shadow(0 0 6px rgba(var(--accent-rgb),.35))}
+.clm{display:block;overflow:visible;color:var(--accent);fill:currentColor;stroke:none}
+/* small sizes: a thin outline thickens the mark slightly so the arrowheads and candle stay readable */
+.mark.clm,.foot-mark.clm{stroke:currentColor;stroke-width:12;stroke-linejoin:round}
+.mark{width:38px;height:29px;filter:drop-shadow(0 0 6px rgba(var(--accent-rgb),.35))}
 .wordmark{font:600 17px/1 var(--brand);letter-spacing:.22em;color:#f2fff0}
 .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;flex:none;min-height:44px}
 
@@ -89,7 +91,7 @@ body.tab-ct .nav .view-seg button.on::after{display:none}
   background:var(--surface-2);border:1px solid var(--line-2);box-shadow:0 24px 60px -12px rgba(0,0,0,.8);animation:pop .16s var(--ease)}
 @keyframes pop{from{opacity:0;transform:translateY(-4px) scale(.98)}}
 .am-head{display:flex;align-items:center;gap:12px;padding:10px 10px 12px;border-bottom:1px solid var(--line)}
-.am-head .mark{width:32px;height:22px}
+.am-head .mark{width:32px;height:24px}
 .am-email{font-weight:500;word-break:break-all;font-size:13.5px}
 .am-plan{font-size:12px;color:var(--text-3)}
 .am-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;padding:12px 10px;border-bottom:1px solid var(--line);font-size:12.5px}
@@ -295,7 +297,7 @@ input.unsure,select.unsure{border-color:rgba(var(--warn-rgb),.7)!important;box-s
 
 /* ---------- empty state + loader */
 .empty{text-align:center;padding:56px 28px 44px;border:1px solid var(--line);border-radius:var(--r-lg);background:radial-gradient(520px 260px at 50% 0%,rgba(var(--accent-rgb),.05),transparent 70%),rgba(9,21,14,.55)}
-.empty-mark{width:132px;height:92px;margin:0 auto;filter:drop-shadow(0 0 14px rgba(var(--accent-rgb),.35))}
+.empty-mark{width:132px;height:101px;margin:0 auto;filter:drop-shadow(0 0 14px rgba(var(--accent-rgb),.35))}
 .empty h3{margin:18px 0 6px;font:500 22px var(--sans);letter-spacing:-.02em}
 .empty p{margin:0 auto;color:var(--text-2);max-width:500px}
 .empty-steps{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;list-style:none;padding:0;margin:22px 0 0;counter-reset:st}
@@ -436,7 +438,7 @@ td .rp-open{min-height:32px;padding:0 12px;font-size:12.5px}
 .foot-in p{margin:0}
 .foot-in b{color:var(--text-2)}
 .foot-brand{display:flex;align-items:center;gap:10px;font:600 13px var(--brand);letter-spacing:.22em;color:var(--text);margin-bottom:4px}
-.foot-mark{width:30px;height:21px;filter:none}
+.foot-mark{width:30px;height:23px;filter:none}
 .foot-attr a{color:var(--text-2)}
 .toasts{position:fixed;z-index:70;right:20px;bottom:20px;display:grid;gap:10px;max-width:min(420px,calc(100vw - 32px))}
 .toast{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-md);background:#1a0f12;border:1px solid rgba(var(--neg-rgb),.4);color:#f3c5ca;font-size:13.5px;box-shadow:0 18px 48px -10px rgba(0,0,0,.8);animation:tin .2s var(--ease)}
@@ -449,7 +451,7 @@ td .rp-open{min-height:32px;padding:0 12px;font-size:12.5px}
 .auth-body{display:flex;min-height:100vh}
 .auth-wrap{width:100%;max-width:440px;margin:0 auto;padding:48px 16px 32px;display:flex;flex-direction:column;gap:18px}
 .auth-brand{justify-content:center;align-self:center}
-.auth-brand .mark{width:56px;height:39px}
+.auth-brand .mark{width:56px;height:43px}
 .auth-brand .wordmark{font-size:22px}
 .auth-tag{text-align:center;margin:0}
 .auth-card{padding:28px 24px;margin:0}
@@ -874,7 +876,7 @@ th .muted{text-transform:none;letter-spacing:0}
 @media(max-width:640px){
   html,body{font-size:15px}
   .topbar-in{gap:10px}
-  .mark{width:34px;height:24px}
+  .mark{width:34px;height:26px}
   .wordmark{font-size:15px;letter-spacing:.2em}
   .acct-btn{min-height:40px;padding:0 12px;font-size:13px}
   .acct-btn:not(.primary){border-color:transparent}
